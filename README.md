@@ -239,7 +239,27 @@ agent-knowledge init ./my-project --force
 
 ## Updating the installed configuration
 
-Update this repository to the revision you want, then run node install.mjs again from the checkout. The installer refreshes its managed local copy. Existing projects are not changed; run agent-knowledge init in each project to apply updates there.
+Update this repository to the revision you want, then run:
+
+```bash
+node install.mjs
+```
+
+The installer refreshes its managed local copy and binary launcher.
+
+To update an existing software project where AgentKnowledge is already installed and in use, run `update` inside that project:
+
+```bash
+agent-knowledge update
+```
+
+This automatically updates `AGENTS.md` and all static guidance, rules, role profiles, and templates in `.agent-knowledge/static/` to the latest version, while preserving your existing project-specific documentation and lessons in `.agent-knowledge/dynamic/` without prompting.
+
+You can also specify a target directory if running from outside the project:
+
+```bash
+agent-knowledge update ./my-project
+```
 
 ## Development checks
 
