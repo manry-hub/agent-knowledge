@@ -224,6 +224,8 @@ async function findConflicts(targetRoot, files) {
     const targetStats = await existingEntry(targetPath);
     if (!targetStats) continue;
 
+    if (path.basename(file.relativePath) === '.gitkeep') continue;
+
     if (targetStats.isDirectory() && !targetStats.isSymbolicLink()) {
       unsupported.push(file.relativePath);
       continue;
@@ -350,6 +352,26 @@ export async function init({
   }
 }
 
+export function mergeLessonContent(existingContent, templateContent) {
+  const existingLines = (existingContent || '').split('\n');
+  const templateLines = (templateContent || '').split('\n');
+
+  const existingLessons = existingLines.filter((line) => line.trim().startsWith('- '));
+  const templateLessons = templateLines.filter((line) => line.trim().startsWith('- '));
+
+  const existingSet = new Set(existingLessons.map((line) => line.trim()));
+  const mergedLessons = [...existingLessons];
+
+  for (const lesson of templateLessons) {
+    if (!existingSet.has(lesson.trim())) {
+      mergedLessons.push(lesson);
+      existingSet.add(lesson.trim());
+    }
+  }
+
+  return '# Lessons\n\n' + mergedLessons.join('\n\n') + '\n';
+}
+
 export async function update({
   targetDirectory,
   sourceRoot = packageRoot,
@@ -370,7 +392,9 @@ export async function update({
     const portableRelativePath = file.relativePath.split(pathSeparator).join('/');
     const isAgentsGuidance = portableRelativePath === 'AGENTS.md';
     const isStatic = portableRelativePath.startsWith('.agent-knowledge/static/');
-    const isDynamic = portableRelativePath.startsWith('.agent-knowledge/dynamic/');
+    const isDocsReadme = portableRelativePath === '.agent-knowledge/dynamic/docs/README.md';
+    const isLesson = portableRelativePath === '.agent-knowledge/dynamic/reports/LESSON.md';
+    const isGitKeep = path.basename(portableRelativePath) === '.gitkeep';
 
     const destinationPath = path.join(targetRoot, file.relativePath);
     const destinationStats = await existingEntry(destinationPath);
@@ -382,20 +406,31 @@ export async function update({
       );
     }
 
-    if (isAgentsGuidance || isStatic) {
+    if (isAgentsGuidance || isStatic || isDocsReadme) {
       await mkdir(path.dirname(destinationPath), { recursive: true });
       await writeFile(destinationPath, await readFile(file.sourcePath));
       const sourceStats = await stat(file.sourcePath);
       await chmod(destinationPath, sourceStats.mode & 0o777);
       updated.push(file.relativePath);
-    } else if (isDynamic) {
+    } else if (isLesson) {
+      await mkdir(path.dirname(destinationPath), { recursive: true });
+      if (destinationStats) {
+        const existingContent = await readFile(destinationPath, 'utf8');
+        const templateContent = await readFile(file.sourcePath, 'utf8');
+        const mergedContent = mergeLessonContent(existingContent, templateContent);
+        await writeFile(destinationPath, mergedContent);
+      } else {
+        await writeFile(destinationPath, await readFile(file.sourcePath));
+      }
+      const sourceStats = await stat(file.sourcePath);
+      await chmod(destinationPath, sourceStats.mode & 0o777);
+      updated.push(file.relativePath);
+    } else if (isGitKeep) {
       if (destinationStats) {
         preserved.push(file.relativePath);
       } else {
         await mkdir(path.dirname(destinationPath), { recursive: true });
         await writeFile(destinationPath, await readFile(file.sourcePath));
-        const sourceStats = await stat(file.sourcePath);
-        await chmod(destinationPath, sourceStats.mode & 0o777);
         updated.push(file.relativePath);
       }
     } else {

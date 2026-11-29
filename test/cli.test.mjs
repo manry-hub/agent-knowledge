@@ -15,6 +15,7 @@ import {
   collectTemplateFiles,
   init,
   materializeTemplate,
+  mergeLessonContent,
   parseArguments,
   printHelp,
   update
@@ -125,7 +126,13 @@ test('configuration references resolve and safe-operations guidance is scaffolde
   }
 
   for (const reference of references) {
-    const pathToCheck = /YYYY-MM-DD|<[^>]+>|\{[^}]+\}/.test(reference)
+    const isDynamicDocumentTarget =
+      /^\.agent-knowledge\/dynamic\/(docs\/(dev|prod|notes)|reports\/tasks)/.test(reference)
+      && reference.endsWith('.md')
+      && !reference.endsWith('README.md')
+      && !reference.endsWith('LESSON.md');
+
+    const pathToCheck = /YYYY-MM-DD|<[^>]+>|\{[^}]+\}/.test(reference) || isDynamicDocumentTarget
       ? path.dirname(reference)
       : reference;
     await assert.doesNotReject(
@@ -224,10 +231,13 @@ test('configuration references resolve and safe-operations guidance is scaffolde
   assert.match(sddTemplate, /## 1\. Database Topology/);
 
   for (const documentName of ['ARCHITECTURE.md', 'TECHNOLOGYSTACK.md', 'DATABASE.md']) {
-    await assert.doesNotReject(
+    await assert.rejects(
       stat(path.join(repositoryRoot, '.agent-knowledge', 'dynamic', 'docs', 'dev', 'sdd', documentName))
     );
   }
+  await assert.doesNotReject(
+    stat(path.join(repositoryRoot, '.agent-knowledge', 'dynamic', 'docs', 'dev', 'sdd', '.gitkeep'))
+  );
   await assert.rejects(
     stat(path.join(repositoryRoot, '.agent-knowledge', 'dynamic', 'docs', 'dev', 'SDD.md'))
   );
@@ -282,10 +292,13 @@ test('configuration references resolve and safe-operations guidance is scaffolde
   assert.match(deploymentTemplate, /## Deployment Strategy/);
 
   for (const documentName of ['NETWORK-TOPOLOGY.md', 'DEPLOYMENT.md']) {
-    await assert.doesNotReject(
+    await assert.rejects(
       stat(path.join(repositoryRoot, '.agent-knowledge', 'dynamic', 'docs', 'prod', documentName))
     );
   }
+  await assert.doesNotReject(
+    stat(path.join(repositoryRoot, '.agent-knowledge', 'dynamic', 'docs', 'prod', '.gitkeep'))
+  );
 
   const documentationIndex = await readFile(
     path.join(repositoryRoot, '.agent-knowledge', 'dynamic', 'docs', 'README.md'),
@@ -544,11 +557,13 @@ test('update command replaces AGENTS.md and static files while preserving existi
     write: (msg) => { output += msg; }
   });
 
-  // 5. Verify dynamic files are preserved
+  // 5. Verify dynamic project files are preserved and LESSON.md is smart merged
   assert.equal(await readFile(prdPath, 'utf8'), customPrd);
-  assert.equal(await readFile(lessonPath, 'utf8'), customLesson);
+  const updatedLessonContent = await readFile(lessonPath, 'utf8');
+  assert.match(updatedLessonContent, /- When custom error occurs, do custom action\./);
+  assert.match(updatedLessonContent, /- When executing Orca orchestration/);
 
-  // 6. Verify AGENTS.md and static files are updated
+  // 6. Verify AGENTS.md, static files, and docs/README.md are updated
   assert.equal(
     await readFile(agentsPath, 'utf8'),
     await readFile(path.join(repositoryRoot, 'AGENTS.md'), 'utf8')
@@ -557,12 +572,38 @@ test('update command replaces AGENTS.md and static files while preserving existi
     await readFile(testerPath, 'utf8'),
     await readFile(path.join(repositoryRoot, '.agent-knowledge', 'static', 'agents', 'tester.md'), 'utf8')
   );
+  assert.equal(
+    await readFile(path.join(target, '.agent-knowledge', 'dynamic', 'docs', 'README.md'), 'utf8'),
+    await readFile(path.join(repositoryRoot, '.agent-knowledge', 'dynamic', 'docs', 'README.md'), 'utf8')
+  );
 
   // 7. Verify result and output
   assert.match(output, /Updated \d+ file\(s\) into /);
   assert.match(output, /Preserved \d+ existing dynamic file\(s\)/);
-  assert.ok(result.preserved.includes(path.join('.agent-knowledge', 'dynamic', 'docs', 'dev', 'PRD.md')));
-  assert.ok(result.preserved.includes(path.join('.agent-knowledge', 'dynamic', 'reports', 'LESSON.md')));
+  assert.ok(result.preserved.includes(path.join('.agent-knowledge', 'dynamic', 'docs', 'dev', '.gitkeep')));
   assert.ok(result.updated.includes('AGENTS.md'));
   assert.ok(result.updated.includes(path.join('.agent-knowledge', 'static', 'agents', 'tester.md')));
+  assert.ok(result.updated.includes(path.join('.agent-knowledge', 'dynamic', 'docs', 'README.md')));
+  assert.ok(result.updated.includes(path.join('.agent-knowledge', 'dynamic', 'reports', 'LESSON.md')));
+});
+
+test('existing .gitkeep files do not cause conflicts on init', async () => {
+  const target = path.join(temporaryRoot, 'gitkeep-target');
+  const gitkeepPath = path.join(target, '.agent-knowledge', 'dynamic', 'docs', 'notes', '.gitkeep');
+  await mkdir(path.dirname(gitkeepPath), { recursive: true });
+  await writeFile(gitkeepPath, '');
+
+  let output = '';
+  await init({ targetDirectory: target, sourceRoot: repositoryRoot, force: false, write: (msg) => { output += msg; } });
+  assert.match(output, /Installed \d+ files/);
+});
+
+test('mergeLessonContent merges unique lessons while preserving existing ones', () => {
+  const existing = '# Lessons\n\n- When custom issue happens, do custom fix.\n';
+  const template = '# Lessons\n\n- When custom issue happens, do custom fix.\n\n- When framework updates, sync rules.\n';
+  const merged = mergeLessonContent(existing, template);
+
+  assert.match(merged, /# Lessons/);
+  assert.equal(countOccurrences(merged, '- When custom issue happens, do custom fix.'), 1);
+  assert.equal(countOccurrences(merged, '- When framework updates, sync rules.'), 1);
 });
