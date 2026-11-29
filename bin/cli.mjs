@@ -28,11 +28,14 @@ const dynamicTaskReportPath = /^\.agent-knowledge\/dynamic\/reports\/tasks\/.+\.
 export function printHelp(write = (message) => process.stdout.write(message)) {
   write([
     'Usage: agent-knowledge init [target-dir] [--force]',
+    '       agent-knowledge update [target-dir]',
     '',
-    'Install AGENTS.md and .agent-knowledge/ into a project directory.',
+    'Commands:',
+    '  init    Install AGENTS.md and .agent-knowledge/ into a project directory.',
+    '  update  Update AGENTS.md and .agent-knowledge/static/ preserving dynamic files.',
     '',
     'Options:',
-    '  -f, --force  Replace every conflicting file without prompting',
+    '  -f, --force  Replace every conflicting file without prompting (init only)',
     '  -h, --help   Show this help',
     ''
   ].join('\n'));
@@ -70,7 +73,7 @@ export function parseArguments(args) {
     return { help: true };
   }
 
-  if (command !== 'init') {
+  if (command !== 'init' && command !== 'update') {
     throw new Error('Unknown command: ' + command);
   }
 
@@ -347,6 +350,76 @@ export async function init({
   }
 }
 
+export async function update({
+  targetDirectory,
+  sourceRoot = packageRoot,
+  write = (message) => process.stdout.write(message)
+}) {
+  const files = await collectTemplateFiles(sourceRoot);
+  const targetRoot = path.resolve(process.cwd(), targetDirectory ?? '.');
+  const rootStats = await existingEntry(targetRoot);
+
+  if (rootStats && !rootStats.isDirectory()) {
+    throw new Error('Target is not a directory: ' + targetRoot);
+  }
+
+  const updated = [];
+  const preserved = [];
+
+  for (const file of files) {
+    const portableRelativePath = file.relativePath.split(pathSeparator).join('/');
+    const isAgentsGuidance = portableRelativePath === 'AGENTS.md';
+    const isStatic = portableRelativePath.startsWith('.agent-knowledge/static/');
+    const isDynamic = portableRelativePath.startsWith('.agent-knowledge/dynamic/');
+
+    const destinationPath = path.join(targetRoot, file.relativePath);
+    const destinationStats = await existingEntry(destinationPath);
+
+    if (destinationStats && destinationStats.isDirectory() && !destinationStats.isSymbolicLink()) {
+      throw new Error(
+        'A directory already occupies a bundled file path and cannot be replaced safely: '
+        + file.relativePath
+      );
+    }
+
+    if (isAgentsGuidance || isStatic) {
+      await mkdir(path.dirname(destinationPath), { recursive: true });
+      await writeFile(destinationPath, await readFile(file.sourcePath));
+      const sourceStats = await stat(file.sourcePath);
+      await chmod(destinationPath, sourceStats.mode & 0o777);
+      updated.push(file.relativePath);
+    } else if (isDynamic) {
+      if (destinationStats) {
+        preserved.push(file.relativePath);
+      } else {
+        await mkdir(path.dirname(destinationPath), { recursive: true });
+        await writeFile(destinationPath, await readFile(file.sourcePath));
+        const sourceStats = await stat(file.sourcePath);
+        await chmod(destinationPath, sourceStats.mode & 0o777);
+        updated.push(file.relativePath);
+      }
+    } else {
+      if (destinationStats) {
+        preserved.push(file.relativePath);
+      } else {
+        await mkdir(path.dirname(destinationPath), { recursive: true });
+        await writeFile(destinationPath, await readFile(file.sourcePath));
+        const sourceStats = await stat(file.sourcePath);
+        await chmod(destinationPath, sourceStats.mode & 0o777);
+        updated.push(file.relativePath);
+      }
+    }
+  }
+
+  await mkdir(targetRoot, { recursive: true });
+  write('Updated ' + updated.length + ' file(s) into ' + targetRoot + '.\n');
+  if (preserved.length > 0) {
+    write('Preserved ' + preserved.length + ' existing dynamic file(s).\n');
+  }
+
+  return { updated, preserved };
+}
+
 async function main() {
   try {
     const parsed = parseArguments(process.argv.slice(2));
@@ -355,7 +428,11 @@ async function main() {
       return;
     }
 
-    await init(parsed);
+    if (parsed.command === 'init') {
+      await init(parsed);
+    } else if (parsed.command === 'update') {
+      await update(parsed);
+    }
   } catch (error) {
     process.stderr.write('agent-knowledge: ' + error.message + '\n');
     process.exitCode = 1;

@@ -16,7 +16,8 @@ import {
   init,
   materializeTemplate,
   parseArguments,
-  printHelp
+  printHelp,
+  update
 } from '../bin/cli.mjs';
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -49,11 +50,22 @@ test('help and command arguments are recognized', () => {
   printHelp((message) => { help = message; });
 
   assert.match(help, /Usage: agent-knowledge init/);
+  assert.match(help, /agent-knowledge update/);
   assert.deepEqual(parseArguments(['--help']), { help: true });
   assert.deepEqual(parseArguments(['init', './project', '--force']), {
     command: 'init',
     targetDirectory: './project',
     force: true
+  });
+  assert.deepEqual(parseArguments(['update']), {
+    command: 'update',
+    targetDirectory: undefined,
+    force: false
+  });
+  assert.deepEqual(parseArguments(['update', './project']), {
+    command: 'update',
+    targetDirectory: './project',
+    force: false
   });
 });
 
@@ -358,6 +370,13 @@ test('local setup installs a complete app and updates the user PATH idempotently
   }
   assert.equal(await hasSymlink(path.join(targetProject, '.agent-knowledge')), false);
 
+  const updateOutput = execFileSync(path.join(paths.binDir, 'agent-knowledge'), ['update'], {
+    cwd: targetProject,
+    encoding: 'utf8'
+  });
+  assert.match(updateOutput, /Updated \d+ file\(s\)/);
+  assert.match(updateOutput, /Preserved \d+ existing dynamic file\(s\)/);
+
   await installLocalCli(options);
   const updatedProfile = await readFile(profilePath, 'utf8');
   assert.equal(countOccurrences(updatedProfile, '# >>> agent-knowledge managed PATH >>>'), 1);
@@ -492,4 +511,58 @@ test('--force installs the complete bundle and replaces file conflicts', async (
     'utf8'
   );
   assert.match(safeOperationsGuide, /^# Safe Operations & Data Protection/m);
+});
+
+test('update command replaces AGENTS.md and static files while preserving existing dynamic files', async () => {
+  const target = path.join(temporaryRoot, 'update-target');
+  await mkdir(target, { recursive: true });
+
+  // 1. Initial setup with init --force
+  await init({ targetDirectory: target, sourceRoot: repositoryRoot, force: true, write: () => {} });
+
+  // 2. Simulate user customized dynamic files
+  const prdPath = path.join(target, '.agent-knowledge', 'dynamic', 'docs', 'dev', 'PRD.md');
+  const customPrd = '# Project Specific PRD\n\nCustom content that must not be lost.\n';
+  await writeFile(prdPath, customPrd);
+
+  const lessonPath = path.join(target, '.agent-knowledge', 'dynamic', 'reports', 'LESSON.md');
+  const customLesson = '# Lessons\n\n- When custom error occurs, do custom action.\n';
+  await writeFile(lessonPath, customLesson);
+
+  // 3. Simulate outdated AGENTS.md and static files
+  const agentsPath = path.join(target, 'AGENTS.md');
+  await writeFile(agentsPath, '# Outdated Guidance\n');
+
+  const testerPath = path.join(target, '.agent-knowledge', 'static', 'agents', 'tester.md');
+  await writeFile(testerPath, '# Outdated Tester Role\n');
+
+  // 4. Run update
+  let output = '';
+  const result = await update({
+    targetDirectory: target,
+    sourceRoot: repositoryRoot,
+    write: (msg) => { output += msg; }
+  });
+
+  // 5. Verify dynamic files are preserved
+  assert.equal(await readFile(prdPath, 'utf8'), customPrd);
+  assert.equal(await readFile(lessonPath, 'utf8'), customLesson);
+
+  // 6. Verify AGENTS.md and static files are updated
+  assert.equal(
+    await readFile(agentsPath, 'utf8'),
+    await readFile(path.join(repositoryRoot, 'AGENTS.md'), 'utf8')
+  );
+  assert.equal(
+    await readFile(testerPath, 'utf8'),
+    await readFile(path.join(repositoryRoot, '.agent-knowledge', 'static', 'agents', 'tester.md'), 'utf8')
+  );
+
+  // 7. Verify result and output
+  assert.match(output, /Updated \d+ file\(s\) into /);
+  assert.match(output, /Preserved \d+ existing dynamic file\(s\)/);
+  assert.ok(result.preserved.includes(path.join('.agent-knowledge', 'dynamic', 'docs', 'dev', 'PRD.md')));
+  assert.ok(result.preserved.includes(path.join('.agent-knowledge', 'dynamic', 'reports', 'LESSON.md')));
+  assert.ok(result.updated.includes('AGENTS.md'));
+  assert.ok(result.updated.includes(path.join('.agent-knowledge', 'static', 'agents', 'tester.md')));
 });
