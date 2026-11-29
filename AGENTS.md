@@ -4,7 +4,7 @@ Use these shared rules across agents. Follow more specific project or task instr
 
 ## Safety & Data Protection
 
-- For tasks involving sensitive data, deletion or overwrite, Git history or branches, or external side effects, follow `.agent-knowledge/static/rules/SAFE-OPERATIONS.md`.
+- For tasks involving sensitive data, introducing or changing dependencies, deletion or overwrite, Git history or branches, or external side effects, follow `.agent-knowledge/static/rules/SAFE-OPERATIONS.md`.
 
 ## Understand the Project and Request
 
