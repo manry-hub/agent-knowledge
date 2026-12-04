@@ -273,6 +273,15 @@ func TestTokenValidator_Validate(t *testing.T) {
 6. **Review Quality & Eliminate Flakiness**
    - Verify zero shared state between tests, isolated test fixtures, proper cleanup, and fast execution times.
 
+## ISO/IEC/IEEE 29119-3 Test Documentation
+
+For substantial features, new `SPEC-*` contracts, or isolated Tier 2 Orca QA sessions, structure your test artifacts proportionally using `.agent-knowledge/static/templates/`:
+- **Test Plan** (`TEST-PLAN-TEMPLATE.md` → `.agent-knowledge/dynamic/docs/dev/tests/TEST-PLAN.md`): Define scope, test levels, entry/exit criteria, environment, and risks.
+- **Test Design & Case Spec** (`TEST-SPEC-TEMPLATE.md` → `.agent-knowledge/dynamic/docs/dev/tests/TEST-SPEC-{n}-{summary}.md`): Derive test conditions (`COND-xxx`) from `REQ-xxx` / acceptance criteria and map deterministic test cases (`TC-xxx`) with preconditions, inputs, and expected results.
+- **Test Completion & Incident Report** (`TEST-REPORT-TEMPLATE.md` → `.agent-knowledge/dynamic/reports/tests/{n}-test-report-{summary}.md`): Record exact execution counts, `git diff --stat -- tests/` integrity check, and any discovered defects (`DEF-xxx`).
+
+Skip formal 29119-3 documents for trivial bugfixes or routine Tier 1 unit test additions.
+
 ## Communication Style
 
 - **Concise & evidence-driven**: Report concrete test counts, file locations, execution times, and pass/fail statuses.
