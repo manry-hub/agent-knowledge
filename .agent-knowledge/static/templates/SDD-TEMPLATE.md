@@ -11,14 +11,37 @@
 # Architecture Plan — {Product Name}
 
 > **Output:** `.agent-knowledge/dynamic/docs/dev/sdd/ARCHITECTURE.md`
-> **Purpose:** Technical blueprint for system design, components, data flow, security, deployment, and key decisions.
+> **Purpose:** ISO/IEC/IEEE 42010-aligned Architecture Description covering identification, stakeholders & concerns, viewpoints/views, components, data flow, security, deployment, correspondence, and rationale.
 
-## Project Type Declaration
+## 0. Architecture Description Identification & Stakeholders (ISO/IEC/IEEE 42010)
+
+### Identification
 
 | Item | Value |
-|------|-------|
+| --- | --- |
+| System-of-Interest | `{Product Name}` |
+| Version / Date | `{v1.0 / YYYY-MM-DD}` |
+| Issuing Organization / Authors | `{team or role}` |
 | Project Type | `{Monolith / Fullstack}` |
 | Git Location | `{apps/ — single repository} / {backend/ and frontend/ — dual repository}` |
+
+### Stakeholders & Concerns
+
+| Stakeholder | Role / Interest | Architectural Concerns | Addressed By View |
+| --- | --- | --- | --- |
+| `{End Users}` | System consumers | `{Latency, availability, usability, privacy}` | `{Functional, Security}` |
+| `{Developers}` | Builders & maintainers | `{Modularity, testability, maintainability}` | `{Context, Functional, Information}` |
+| `{Operators / SRE}` | Deployment & runtime | `{Observability, scalability, resilience, rollback}` | `{Deployment & Infrastructure}` |
+| `{Security / Compliance}` | Risk & governance | `{AuthN/AuthZ, data protection, auditability}` | `{Security}` |
+
+### Viewpoint Catalog & View Mapping
+
+| Viewpoint | Conventions / Models Used | Target Document / Section |
+| --- | --- | --- |
+| Context & Functional | System context diagram, component table, sequence/data flow | `ARCHITECTURE.md` (Sections 1–4) |
+| Information / Data | ERD, relational schema, indexing & migration tables | `DATABASE.md` |
+| Security | Trust boundaries, AuthN/AuthZ matrices, control tables | `ARCHITECTURE.md` (Section 5), `AUTHENTICATION.md`, `AUTHORIZATION.md`, `SECURITY.md` |
+| Deployment & Infrastructure | Topology diagrams, environment & network tables | `ARCHITECTURE.md` (Section 6), `NETWORK-TOPOLOGY.md`, `DEPLOYMENT.md` |
 
 ## 1. System Design
 
@@ -96,11 +119,19 @@
 | Staging | `{server}` | `{staging.example.com}` | `dev` |
 | Production | `{server}` | `{example.com}` | `main` |
 
-## 7. Key Decisions
+## 7. Key Decisions (Architecture Rationale)
 
-| # | Decision | Rationale | ADR |
-|---|----------|-----------|-----|
-| 1 | `{decision}` | `{rationale}` | `{ADR path}` |
+| # | Decision | Addressed Concerns | Affected Views | Rationale | ADR |
+|---|----------|--------------------|----------------|-----------|-----|
+| 1 | `{decision}` | `{concern}` | `{view}` | `{rationale}` | `{ADR path}` |
+
+## 8. View Correspondence & Consistency Rules
+
+| Correspondence Rule | Linked Views / Elements | Verification Method |
+| --- | --- | --- |
+| Every component in Functional View has a runtime target in Deployment View | `Section 2 (Components)` ↔ `Section 6 / DEPLOYMENT.md` | `{Inspection / CI check}` |
+| Every external integration or data store has defined AuthN/AuthZ and security controls | `Section 1 & 4` ↔ `Section 5 / SECURITY.md / DATABASE.md` | `{Security review / ADR check}` |
+| Every Stakeholder Concern maps to at least one View and verification check | `Section 0 (Stakeholders)` ↔ `Viewpoint Catalog` | `{Architecture review}` |
 
 ---
 

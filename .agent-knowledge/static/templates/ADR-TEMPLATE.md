@@ -5,6 +5,8 @@
 **Status:** `{PROPOSED / ACCEPTED / SUPERSEDED / DEPRECATED}`  
 **Date:** `{YYYY-MM-DD}`  
 **Decision Owners:** `{role or team}`  
+**Addressed Concerns:** `{stakeholder concern(s), e.g., Scalability, Security, Maintainability}`  
+**Affected Views:** `{Context / Functional / Information / Security / Deployment}`  
 **Supersedes:** `{ADR reference or None}`  
 **Superseded By:** `{ADR reference or None}`
 
