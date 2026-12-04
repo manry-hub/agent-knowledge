@@ -84,10 +84,10 @@ Dispatch to an isolated Orca worker session under the following conditions:
      - Verifies determinism (no arbitrary sleep timeouts, independent state).
 
 4. **Report Back to Primary Session**
-   - The testing session delivers a structured report:
+   - The testing session delivers a structured report (using `.agent-knowledge/static/templates/TEST-REPORT-TEMPLATE.md` for substantial or Tier 2 QA runs, and `.agent-knowledge/static/templates/TEST-SPEC-TEMPLATE.md` when authoring black-box test specs):
      - Pass / Fail status and exact counts.
-     - Failure traces, assertion errors, and observed edge-case bugs.
-     - Identified coverage gaps or unverified areas.
+     - Failure traces, assertion errors, and observed edge-case bugs (logged as `DEF-xxx` in the Incident / Defect Report Log).
+     - Identified coverage gaps, requirement traceability (`REQ-xxx` ↔ `TC-xxx`), or unverified areas.
    - If defects are found, the primary session fixes the code in the primary workspace and re-verifies.
 
 ---
