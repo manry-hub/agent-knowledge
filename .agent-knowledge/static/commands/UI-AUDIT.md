@@ -19,6 +19,13 @@ Check target files for:
 - **Dark Mode & Locale**: `color-scheme: dark`, `<meta name="theme-color">`, `Intl.DateTimeFormat` / `Intl.NumberFormat`, `translate="no"` on identifiers.
 - **Hydration & React**: controlled inputs with `value` + `onChange` or `defaultValue`, SSR time mismatch guards.
 
+## Complementary Deep-Dive Skills
+
+When installed globally in `~/.agents/skills/` (`emilkowalski/skills`), invoke the matching skill for deeper remediation beyond this checklist:
+
+- **Animation & Motion**: `review-animations`, `improve-animations`, `animation-performance`, `remove-animations`, `interrupt-ui`.
+- **Resilience & Mobile**: `break-ui` (worst-case data stress tests), `fix-layout-shift` (slow-connection CLS capture and fixes), `mobile-native` (mobile web feel).
+
 ## Output Format
 
 Group findings by file in the concise `file:line` format (VS Code clickable). Sacrifice grammar for brevity. High signal-to-noise. State issue and location. Skip explanation unless fix is non-obvious.

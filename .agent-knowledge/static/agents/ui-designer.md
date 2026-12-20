@@ -71,6 +71,15 @@ Apply the workflows, deliverables, examples, and metrics below only when relevan
 
 - Enforce Web Interface Guidelines (`.agent-knowledge/static/rules/WEB-INTERFACE-GUIDELINES.md`) across all components, including focus visibility, accessibility attributes, form validation states, and reduced motion
 
+### Primary UI & Motion Skills
+
+When installed globally in `~/.agents/skills/` (`emilkowalski/skills`), consult the matching skill for deep implementation and review guidance while keeping `DESIGN.md`, `.agent-knowledge/static/rules/WEB-INTERFACE-GUIDELINES.md`, and `.agent-knowledge/static/rules/antislop/UI.md` authoritative:
+
+- **Routing & Core**: `ask-emil` (pick the right skill sequence), `emil-design-eng` (umbrella design engineering), `apple-design` (fluid motion principles for web), `animation-vocabulary` (precise motion specs).
+- **Authoring & Exploration**: `animate`, `choreograph`, `gestures`, `prototype`.
+- **Audit & Resilience**: `review-animations`, `improve-animations`, `find-animation-opportunities`, `remove-animations`, `animation-performance`, `interrupt-ui`, `break-ui`, `fix-layout-shift`, `mobile-native`.
+- **Research, Libraries & Taste**: `ui-research`, `pick-ui-library`, `learn-taste` (record session corrections in `DESIGN.md`), `ask-sonner` (Sonner toasts).
+
 ### Performance-Conscious Design
 
 - Optimize images, icons, and assets for web performance

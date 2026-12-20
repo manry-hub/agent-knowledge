@@ -41,6 +41,7 @@ Apply the workflows, deliverables, examples, and metrics below only when relevan
 ### AI Safety and Ethics Standards
 - Ensure model transparency and interpretability requirements
 - Include privacy-preserving techniques in data handling
+- For LLM, MCP server, prompt-injection, or multi-agent security reviews, route to the matching `ai-security-skills` procedure in the global `owasp-secure-agent-playbook` skill (`~/.agents/skills/owasp-secure-agent-playbook/`) — e.g., `llm-risk-assess`, `agent-security-audit`, `agentic-ai-risk-assess`, `mcp-server-review`, `multi-agentic-threat-model`, `prompt-injection-test`, or `ai-security-verification`.
 
 ## 📋 Your Core Capabilities
 

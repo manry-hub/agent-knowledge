@@ -82,15 +82,15 @@ This is a decision guide, not a requirement to create every artifact for every t
 ### Guidance selected by task
 
 
-| Situation                                                                                | Guidance                                                                                                                                                                |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Situation                                                                                                                      | Guidance                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sensitive data, introducing or changing dependencies, deletion or overwrite, Git history or branches, or external side effects | [Safe operations](.agent-knowledge/static/rules/SAFE-OPERATIONS.md)                                                                                                     |
-| Branch, commit, merge, or pull request                                                   | [Git workflow](.agent-knowledge/static/rules/GIT.md)                                                                                                                    |
-| Security requirements during implementation                                              | Applicable controls in [security baseline](.agent-knowledge/static/rules/SECURITY-BASELINE.md)                                                                          |
-| Project stack and testing                                                                | Matching guides in [codestyle](.agent-knowledge/static/rules/codestyle/); shared practices are in [coding standards](.agent-knowledge/static/rules/CODING-STANDARDS.md) |
-| UI direction, interactions, or design system                                             | Root [DESIGN.md](DESIGN.md); update affected guidance as decisions and implementation evolve                                                                            |
-| Web UI compliance, accessibility, and interaction guidelines                             | [Web interface guidelines](.agent-knowledge/static/rules/WEB-INTERFACE-GUIDELINES.md) and [UI visual rules](.agent-knowledge/static/rules/antislop/UI.md)                |
-| Tiered testing and Orca QA orchestration                                                 | [Orca isolated testing](.agent-knowledge/static/rules/ORCA-ORCHESTRATION.md)                                                                                            |
+| Branch, commit, merge, or pull request                                                                                         | [Git workflow](.agent-knowledge/static/rules/GIT.md)                                                                                                                    |
+| Security requirements during implementation                                                                                    | Applicable controls in [security baseline](.agent-knowledge/static/rules/SECURITY-BASELINE.md)                                                                          |
+| Project stack and testing                                                                                                      | Matching guides in [codestyle](.agent-knowledge/static/rules/codestyle/); shared practices are in [coding standards](.agent-knowledge/static/rules/CODING-STANDARDS.md) |
+| UI direction, interactions, or design system                                                                                   | Root [DESIGN.md](DESIGN.md); update affected guidance as decisions and implementation evolve                                                                            |
+| Web UI compliance, accessibility, and interaction guidelines                                                                   | [Web interface guidelines](.agent-knowledge/static/rules/WEB-INTERFACE-GUIDELINES.md) and [UI visual rules](.agent-knowledge/static/rules/antislop/UI.md)               |
+| Tiered testing and Orca QA orchestration                                                                                       | [Orca isolated testing](.agent-knowledge/static/rules/ORCA-ORCHESTRATION.md)                                                                                            |
 
 
 Inspect manifests, lockfiles, runtime versions, and tool configuration before running project commands or changing dependencies. Follow the project's declared versions and scripts. The safety rules also govern authorization for external actions and handling of secrets.
@@ -126,7 +126,7 @@ These are Markdown instructions to give to an agent, not CLI subcommands. Read t
 | [DEBUG](.agent-knowledge/static/commands/DEBUG.md)                          | Diagnose a reported bug before proposing a minimal fix.                                              |
 | [CLEANUP](.agent-knowledge/static/commands/CLEANUP.md)                      | Audit cleanup candidates, then execute only the approved scope.                                      |
 | [SECURITY-AUDIT](.agent-knowledge/static/commands/SECURITY-AUDIT.md)        | Perform a read-only pre-launch security review and report findings.                                  |
-| [UI-AUDIT](.agent-knowledge/static/commands/UI-AUDIT.md)                    | Perform a concise Web Interface Guidelines audit and report findings in file:line format.           |
+| [UI-AUDIT](.agent-knowledge/static/commands/UI-AUDIT.md)                    | Perform a concise Web Interface Guidelines audit and report findings in file:line format.            |
 | [DOCKER-COMPOSE](.agent-knowledge/static/commands/DOCKER-COMPOSE.md)        | Apply Compose, container, and verification guidance when creating or changing Compose configuration. |
 
 
@@ -169,16 +169,45 @@ Use explicit orchestration requests when dispatching high-value testing to an is
 
 > Use /orchestration to have a separate testing session audit the git diff of `<branch-or-commit>`. Verify that existing test baselines were not modified or bypassed, and confirm that test coverage adequately exercises all newly added branches and error handlers.
 
+## Primary UI & Motion Skills (`emilkowalski/skills`)
+
+Install globally so every project using AgentKnowledge shares the same primary UI, motion, and interaction skills without vendoring them into `.agent-knowledge/`:
+
+```bash
+npx skills@latest add emilkowalski/skills -g
+```
+
+
+| Category                         | Skills                                                                                                                                  | Primary use                                                                                                                                          |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core & Routing                   | `emil-design-eng`, `ask-emil`, `apple-design`, `animation-vocabulary`                                                                   | Umbrella design-engineering guide, skill router, Apple fluid-motion principles for the web, and precise motion vocabulary.                           |
+| Motion Authoring & Choreography  | `animate`, `animate-expo`, `choreograph`, `gestures`                                                                                    | Build web/React Native animations from scratch, coordinate multi-element sequences, and build 1:1 drag/swipe/sheet gestures.                         |
+| Audit & Performance              | `review-animations`, `improve-animations`, `find-animation-opportunities`, `remove-animations`, `animation-performance`, `interrupt-ui` | Strict motion review, prioritized improvement plans, deciding what to animate or remove, fixing dropped frames, and making animations interruptible. |
+| Mobile, Resilience & Exploration | `mobile-native`, `break-ui`, `fix-layout-shift`, `prototype`                                                                            | Native-feeling mobile web fixes, worst-case data stress tests, slow-connection CLS diagnosis/fixes, and multi-variant UI prototypes.                 |
+| Research, Libraries & Taste      | `ui-research`, `pick-ui-library`, `learn-taste`, `ask-sonner`                                                                           | Evidence-based UI research, trusted library selection, capturing session design corrections into `DESIGN.md`, and Sonner toast guidance.             |
+
+
+*(The upstream repository also includes `write-swift`, installed alongside the 22 skills above.)*
+
+## Primary Security Skill (`owasp-secure-agent-playbook`)
+
+Installed globally at `~/.agents/skills/owasp-secure-agent-playbook/` with its vendored `upstream/` procedures, plays, templates, and datasets for offline-safe security assessments and audits (not routine implementation work). Load only the smallest matching procedure:
+
+| Plugin | Sub-skills | Primary use |
+| --- | --- | --- |
+| `code-security-skills` | `code-review-security`, `web-security-review`, `api-security-review`, `mobile-code-review`, `iac-security-review`, `sca-audit`, `secrets-scan`, `prd-securability-enhancement`, `securability-engineering`, `securability-engineering-review`, `security-guidance` | Code, web, API, mobile, and IaC security reviews; dependency (SCA) audits; redacted secret scanning; and securability engineering/guidance. |
+| `ai-security-skills` | `agent-security-audit`, `agentic-ai-risk-assess`, `ai-security-verification`, `llm-risk-assess`, `mcp-server-review`, `multi-agentic-threat-model`, `prompt-injection-test` | LLM and agentic AI risk assessments, MCP server reviews, multi-agent threat modeling, prompt-injection testing, and AI security verification. |
+
 ## Recommended Skills
 
 Optional agent skills for focused workflows. Use them when they fit the task and are available in your agent environment.
 
 
-| Skill                                                                         | Recommended use                                         |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------- |
-| [codebase-memory](https://github.com/DeusData/codebase-memory-mcp)            | Structural codebase questions and impact analysis.      |
-| [Taste Skill](https://github.com/leonxlnx/taste-skill)                        | Stronger visual direction and frontend design quality.  |
-| [OWASP Secure Agent Playbook](https://github.com/OWASP/secure-agent-playbook) | Security reviews, audits, and agent security workflows. |
+| Skill                                                                                                       | Recommended use                                                                                       |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [codebase-memory](https://github.com/DeusData/codebase-memory-mcp)                                          | Structural codebase questions and impact analysis.                                                    |
+| [Taste Skill](https://github.com/leonxlnx/taste-skill)                                                      | Stronger visual direction and frontend design quality.                                                |
+| [OWASP Secure Agent Playbook](https://github.com/OWASP/secure-agent-playbook)                               | Security reviews, audits, and agent security workflows.                                               |
 | [web-design-guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines) | Review UI code for Web Interface Guidelines compliance, accessibility, interactions, and performance. |
 
 
@@ -277,5 +306,5 @@ I want a deeper version of this task, not a bigger one. Before rewriting it:
 (1) say what a top professional in this field would do here that I’m not asking for;  
 (2) name the rawest material they would start from instead of what has already been digested for me;  
 (3) name the specific methods and tools they would use;  
-(4) say what, other than you or me, would show the result is right. Then rewrite my prompt to ask for exactly that;
+(4) say what, other than you or me, would show the result is right. Then rewrite my prompt to ask for exactly that;  
 (5) Observe and follow all instructions, rules, and personas outlined in the agents.md file;

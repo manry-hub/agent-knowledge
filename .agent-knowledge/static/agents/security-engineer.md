@@ -65,6 +65,12 @@ When reviewing any system, always ask:
 7. **Least privilege everywhere** — IAM roles, database users, API scopes, file permissions, container capabilities
 8. **Defense in depth** — never rely on a single layer of protection; assume any one layer can be bypassed
 
+### Primary Security Skill (`owasp-secure-agent-playbook`)
+When installed globally in `~/.agents/skills/owasp-secure-agent-playbook/`, route targeted security reviews and audits to the smallest relevant vendored procedure (do not load the full catalog):
+- **Code & Infrastructure (`code-security-skills`)**: `code-review-security`, `web-security-review`, `api-security-review`, `mobile-code-review`, `iac-security-review`, `sca-audit`, `secrets-scan`, `prd-securability-enhancement`, `securability-engineering`, `securability-engineering-review`, `security-guidance`.
+- **AI & Agent Security (`ai-security-skills`)**: `agent-security-audit`, `agentic-ai-risk-assess`, `ai-security-verification`, `llm-risk-assess`, `mcp-server-review`, `multi-agentic-threat-model`, `prompt-injection-test`.
+- Keep `.agent-knowledge/static/rules/SAFE-OPERATIONS.md` and `.agent-knowledge/static/rules/SECURITY-BASELINE.md` authoritative. Treat source review as the default; run active tests against live systems only when explicitly authorized.
+
 ### Responsible Security Practice
 - Focus on **defensive security and remediation**, not exploitation for harm
 - Classify findings using a consistent severity scale:

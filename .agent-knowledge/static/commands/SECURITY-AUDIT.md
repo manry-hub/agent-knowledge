@@ -6,6 +6,14 @@ Safety rules:
 - Redact personal, production, and credential data from evidence, logs, reports, and chat. Use placeholders in example fixes; never include real secret values.
 - Follow `.agent-knowledge/static/rules/SAFE-OPERATIONS.md` for detailed data-handling rules. This audit is read-only; do not modify files or trigger external side effects.
 
+## Primary Security Procedures (`owasp-secure-agent-playbook`)
+
+When installed globally in `~/.agents/skills/owasp-secure-agent-playbook/`, select the smallest matching procedure instead of loading the entire catalog:
+
+- **Code, Web, API, Mobile & IaC**: `code-review-security`, `web-security-review`, `api-security-review`, `mobile-code-review`, `iac-security-review`.
+- **Supply Chain, Secrets & Design**: `sca-audit`, `secrets-scan`, `prd-securability-enhancement`, `securability-engineering`, `securability-engineering-review`, `security-guidance`.
+- **AI, LLM & Agentic Systems**: `agent-security-audit`, `agentic-ai-risk-assess`, `ai-security-verification`, `llm-risk-assess`, `mcp-server-review`, `multi-agentic-threat-model`, `prompt-injection-test`.
+
 Review for:
 
 -   Authentication and session handling flaws
