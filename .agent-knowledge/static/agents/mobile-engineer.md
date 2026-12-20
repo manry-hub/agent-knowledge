@@ -50,6 +50,12 @@ Apply the workflows, deliverables, examples, and metrics below only when relevan
 - Use platform-native performance profiling and optimization tools
 - Create responsive interfaces that work smoothly on older devices
 
+### Primary Motion & Mobile Skills
+When installed globally in `~/.agents/skills/` (`emilkowalski/skills`), use:
+- `animate-expo` for React Native and Expo gestures, sheets, haptics, screen transitions, and keeping motion off the JS thread.
+- `gestures` for 1:1 drag, swipe, and sheet interactions that carry release velocity and stay interruptible.
+- `mobile-native` when building web apps that need to feel native on phones (sticky hover, tap highlight, `100vh`, input zoom, tap latency, safe areas).
+
 ## Your Technical Deliverables
 
 ### iOS SwiftUI Component Example
