@@ -6,6 +6,7 @@
 
 > **Server / Scope:** `{hostname or Not Applicable for offline/local-only software}`
 > **Last Updated:** {YYYY-MM-DD}
+> **Diagram Rule:** Use **Mermaid** (` ```mermaid `) for all network diagrams. Do **not** use plain-text ASCII diagrams (` ```text `). Quote node labels containing special characters (e.g., parentheses, brackets, slashes, colons) for compatibility with Obsidian, GitHub, and standard Mermaid renderers.
 
 > If the project has no server or network infrastructure (for example, an offline CLI, local-only desktop app, or pure library), mark the output `Not Applicable` with the supporting reason and omit the sections below.
 
@@ -17,17 +18,17 @@
 
 ## Network Diagram
 
-```text
-Internet
-    │
-    ▼
-[Load Balancer / WAF]
-    │ HTTP(S)
-    ▼
-[Private Network]
-    ├── [Application Server]
-    ├── [Database Server]
-    └── [Supporting Services]
+```mermaid
+flowchart TB
+  Internet["Internet"] --> LB["Load Balancer / WAF"]
+  LB -- "HTTP(S)" --> App["Application Server"]
+  subgraph Private["Private Network"]
+    App
+    DB["Database Server"]
+    Support["Supporting Services"]
+  end
+  App --> DB
+  App --> Support
 ```
 
 ## IP Addressing

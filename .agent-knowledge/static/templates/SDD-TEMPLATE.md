@@ -5,6 +5,7 @@
 > Use each section as a structural guide. Write or update content only in the output files listed below.
 
 > **Status:** `{PLANNING / CURRENT}` — choose according to system status and change only with evidence or discussion.
+> **Diagram Rule:** Use **Mermaid** (` ```mermaid `) for all diagrams (system context, data flow, sequence, deployment, ERD). Do **not** use plain-text ASCII diagrams (` ```text `). Quote node labels that contain special characters (e.g., parentheses, brackets, slashes, colons) and keep syntax compatible with standard Mermaid renderers (Obsidian, GitHub, etc.).
 
 ---
 
@@ -54,18 +55,24 @@
 
 ### High-Level Diagram
 
-```text
-{replace with the actual system context / boundary diagram for your project type}
+> Replace with the actual system context / boundary diagram for your project type using `mermaid` (e.g., `flowchart TB` / `flowchart LR`).
 
-Example (Web / API):
-[Client] → [Reverse Proxy] → [API / Backend] → [DB / Cache / Queue / External API]
+```mermaid
+flowchart LR
+  subgraph Client["Client Boundary"]
+    UI["Client / UI"]
+  end
+  subgraph Server["Server / Core Boundary"]
+    Core["API / Backend / Core"]
+  end
+  subgraph Data["Data / External Boundary"]
+    Store["DB / Cache / Queue / External API"]
+  end
 
-Example (Desktop — Electron / Tauri):
-[Renderer / Webview] ⇄ [Preload / Typed IPC] ⇄ [Main / Rust Core] → [OS APIs / Local DB / Remote API]
-
-Example (Mobile):
-[UI Screens / State] → [Domain / Use Cases] → [Local Storage / Secure Store] & [Remote API / Native Bridge]
+  UI --> Core --> Store
 ```
+
+*(Example variants: Web/API: `Client → Reverse Proxy → API → DB/Cache`; Desktop: `Renderer ⇄ Preload/IPC ⇄ Main/Core → OS/Local DB/API`; Mobile: `UI → Domain → Local/Secure Store & Remote API/Native Bridge`.)*
 
 ## 2. Component Breakdown
 
@@ -104,12 +111,14 @@ Example (Mobile):
 
 ## 4. Data Flow
 
-```text
-{description of how data flows between components}
+> Use `mermaid` (`flowchart` or `sequenceDiagram`) to show how data flows between components, including error/conflict or offline paths when applicable.
 
-[Input / User Action / Event] → [Validate] → [Handler / Use Case / IPC] → [Store / API / OS]
-                                                    ↓
-                                         [Background Job / Event / Notify]
+```mermaid
+flowchart LR
+  Input["Input / User Action / Event"] --> Validate["Validate"]
+  Validate --> Handler["Handler / Use Case / IPC"]
+  Handler --> Store["Store / API / OS"]
+  Handler --> Bg["Background Job / Event / Notify"]
 ```
 
 ## 5. Security Plan
@@ -128,8 +137,13 @@ Example (Mobile):
 
 ## 6. Deployment & Distribution Architecture
 
-```text
-{Source / Build} → {CI/CD & Signing} → {Server / App Store / Installer / Registry} → {Update / Monitoring}
+> Use `mermaid` (`flowchart LR` or `flowchart TB`) for the build, release, and runtime topology.
+
+```mermaid
+flowchart LR
+  Source["Source / Build"] --> CI["CI/CD & Signing"]
+  CI --> Target["Server / App Store / Installer / Registry"]
+  Target --> Ops["Update / Monitoring"]
 ```
 
 | Environment / Channel | Target (Server / OS / Store / Registry) | Endpoint / Artifact / Domain | Branch / Tag |
