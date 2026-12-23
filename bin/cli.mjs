@@ -27,32 +27,109 @@ const dynamicTaskReportPath = /^\.agent-knowledge\/dynamic\/reports\/tasks\/.+\.
 
 export function printHelp(write = (message) => process.stdout.write(message)) {
   write([
-    'Usage: agent-knowledge init [target-dir] [--force]',
-    '       agent-knowledge update [target-dir]',
+    'Usage: agent-knowledge init [target-dir] [--force] [--stack <list>] [--profile minimal]',
+    '       agent-knowledge update [target-dir] [--stack <list>] [--profile minimal]',
     '',
     'Commands:',
     '  init    Install AGENTS.md and .agent-knowledge/ into a project directory.',
     '  update  Update AGENTS.md and .agent-knowledge/static/ preserving dynamic files.',
     '',
     'Options:',
-    '  -f, --force  Replace every conflicting file without prompting (init only)',
-    '  -h, --help   Show this help',
+    '  -f, --force             Replace every conflicting file without prompting (init only)',
+    '      --stack <list>      Comma-separated codestyle stacks (e.g. react,go)',
+    '      --profile <name>    Install profile: full (default) or minimal',
+    '  -h, --help              Show this help',
     ''
   ].join('\n'));
+}
+
+export function parseStackList(value) {
+  const stacks = String(value ?? '')
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+
+  if (stacks.length === 0) {
+    throw new Error('--stack requires at least one stack name (e.g. --stack react,go)');
+  }
+
+  return [...new Set(stacks)];
+}
+
+export function matchesStack(portableRelativePath, stacks) {
+  if (!stacks || stacks.length === 0) return true;
+
+  const prefix = '.agent-knowledge/static/rules/codestyle/';
+  if (!portableRelativePath.startsWith(prefix) || !portableRelativePath.endsWith('.md')) {
+    return true;
+  }
+
+  const stem = path.posix.basename(portableRelativePath, '.md').toLowerCase();
+  const tokens = stem.split('-');
+
+  return stacks.some((stack) => stack === stem || tokens.includes(stack));
+}
+
+export function shouldIncludeTemplateFile(portableRelativePath, { stacks, profile } = {}) {
+  if (profile === 'minimal') {
+    if (
+      portableRelativePath.startsWith('.agent-knowledge/static/rules/antislop/')
+      || portableRelativePath.startsWith('.agent-knowledge/static/agents/')
+      || portableRelativePath.startsWith('.agent-knowledge/static/commands/')
+    ) {
+      return false;
+    }
+  }
+
+  return matchesStack(portableRelativePath, stacks);
 }
 
 export function parseArguments(args) {
   let command;
   let targetDirectory;
   let force = false;
+  let stacks;
+  let profile;
 
-  for (const argument of args) {
+  for (let index = 0; index < args.length; index += 1) {
+    const argument = args[index];
+
     if (argument === '--help' || argument === '-h') {
       return { help: true };
     }
 
     if (argument === '--force' || argument === '-f') {
       force = true;
+      continue;
+    }
+
+    if (argument === '--stack') {
+      const value = args[index + 1];
+      if (!value || value.startsWith('-')) {
+        throw new Error('--stack requires a value (e.g. --stack react,go)');
+      }
+      stacks = parseStackList(value);
+      index += 1;
+      continue;
+    }
+
+    if (argument.startsWith('--stack=')) {
+      stacks = parseStackList(argument.slice('--stack='.length));
+      continue;
+    }
+
+    if (argument === '--profile') {
+      const value = args[index + 1];
+      if (!value || value.startsWith('-')) {
+        throw new Error('--profile requires a value: full or minimal');
+      }
+      profile = value.trim().toLowerCase();
+      index += 1;
+      continue;
+    }
+
+    if (argument.startsWith('--profile=')) {
+      profile = argument.slice('--profile='.length).trim().toLowerCase();
       continue;
     }
 
@@ -69,6 +146,10 @@ export function parseArguments(args) {
     }
   }
 
+  if (profile !== undefined && profile !== 'full' && profile !== 'minimal') {
+    throw new Error('Unknown profile: ' + profile + ' (expected full or minimal)');
+  }
+
   if (!command) {
     return { help: true };
   }
@@ -77,7 +158,10 @@ export function parseArguments(args) {
     throw new Error('Unknown command: ' + command);
   }
 
-  return { command, targetDirectory, force };
+  const parsed = { command, targetDirectory, force };
+  if (stacks !== undefined) parsed.stacks = stacks;
+  if (profile !== undefined) parsed.profile = profile;
+  return parsed;
 }
 
 function isWithinDirectory(directory, candidate) {
@@ -148,7 +232,7 @@ async function collectEntry(sourcePath, relativePath, sourceBoundary, entries, a
   entries.push({ relativePath, sourcePath: resolvedPath });
 }
 
-export async function collectTemplateFiles(sourceRoot = packageRoot) {
+export async function collectTemplateFiles(sourceRoot = packageRoot, options = {}) {
   const sourceBoundary = await realpath(sourceRoot);
   const entries = [];
 
@@ -162,7 +246,11 @@ export async function collectTemplateFiles(sourceRoot = packageRoot) {
     );
   }
 
-  return entries.sort((left, right) => left.relativePath.localeCompare(right.relativePath));
+  return entries
+    .filter((entry) =>
+      shouldIncludeTemplateFile(entry.relativePath.split(pathSeparator).join('/'), options)
+    )
+    .sort((left, right) => left.relativePath.localeCompare(right.relativePath));
 }
 
 export async function materializeTemplate(sourceRoot, destinationRoot) {
@@ -307,10 +395,12 @@ async function writeSelectedFiles(targetRoot, files, conflicts, choices) {
 export async function init({
   targetDirectory,
   force,
+  stacks,
+  profile,
   sourceRoot = packageRoot,
   write = (message) => process.stdout.write(message)
 }) {
-  const files = await collectTemplateFiles(sourceRoot);
+  const files = await collectTemplateFiles(sourceRoot, { stacks, profile });
   const targetRoot = path.resolve(process.cwd(), targetDirectory ?? '.');
   const rootStats = await existingEntry(targetRoot);
 
@@ -374,10 +464,12 @@ export function mergeLessonContent(existingContent, templateContent) {
 
 export async function update({
   targetDirectory,
+  stacks,
+  profile,
   sourceRoot = packageRoot,
   write = (message) => process.stdout.write(message)
 }) {
-  const files = await collectTemplateFiles(sourceRoot);
+  const files = await collectTemplateFiles(sourceRoot, { stacks, profile });
   const targetRoot = path.resolve(process.cwd(), targetDirectory ?? '.');
   const rootStats = await existingEntry(targetRoot);
 
