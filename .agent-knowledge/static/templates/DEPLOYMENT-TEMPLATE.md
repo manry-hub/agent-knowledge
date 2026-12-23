@@ -1,26 +1,27 @@
-# Deployment — {Server Name}
+# Deployment & Distribution — {Product / Server Name}
 
 > **IMMUTABLE — DO NOT MODIFY THIS FILE.**
 >
 > Use this file as the structural guide. Write or update its output in `.agent-knowledge/dynamic/docs/prod/DEPLOYMENT.md`.
-
-> **Terakhir diperbarui:** {YYYY-MM-DD}
+>
+> **Last Updated:** {YYYY-MM-DD}
+> **Target Type:** `{Server / Web / Desktop / Mobile / CLI / Library / Hybrid}` — keep only the applicable sections and mark others `Not Applicable` with a brief reason.
 
 ---
 
 ## Overview
 
-{Describe the deployment strategy used on this server without including credentials, tokens, private keys, or secret values.}
+{Describe the deployment or distribution strategy used for this project without including credentials, tokens, private keys, or secret values.}
 
 ## Deployment Strategy
 
 | Item | Value |
 |------|-------|
-| Strategy | `{pull-based / push-based / manual}` |
-| Automation | `{systemd timer / cron / GitHub Actions}` |
+| Strategy | `{pull-based / push-based / CI release / store submission / manual}` |
+| Automation | `{GitHub Actions / EAS / systemd timer / cron / manual}` |
 | Frequency | `{frequency}` |
-| Rollback | `{git checkout / docker tag / manual}` |
-| Downtime | `{zero-downtime / brief downtime}` |
+| Rollback | `{git checkout / docker tag / previous release manifest / store halt / manual}` |
+| Downtime | `{zero-downtime / brief downtime / N/A (client-side update)}` |
 
 ## Auto-Deploy Configuration
 
@@ -190,6 +191,34 @@ docker compose up -d
 | Build failed | Build does not complete | Inspect build logs and disk capacity |
 | Container will not start | Service exits | Inspect logs, configuration presence, and mounts |
 | Migration failed | Application error after migration | Stop rollout and use approved rollback procedure |
+
+## Non-Server Distribution Channels (if applicable)
+
+### Desktop (Installer, Signing & Auto-Updater)
+
+| Item | Value |
+|------|-------|
+| Artifacts | `{.dmg/.app (macOS), .msi/.exe (Windows), .AppImage/.deb/.rpm (Linux)}` |
+| Code Signing & Notarization | `{Developer ID + notarytool, Windows EV/OV via HSM — never commit certs}` |
+| Update Feed & Rollout | `{electron-updater / Tauri signed manifest; staged 1% → 10% → 100%}` |
+| Rollback | `{republish previous signed manifest; verify downgrade safety}` |
+
+### Mobile (App Store / Play Store / OTA)
+
+| Item | Value |
+|------|-------|
+| Signing & Credentials | `{Apple provisioning profile / Android upload keystore via CI secrets}` |
+| Release Channels | `{TestFlight / Internal Track / Production}` |
+| Rollout & Review | `{phased rollout percentage, store metadata, crash-free gate}` |
+| OTA Updates (if used) | `{EAS Update / equivalent, restricted to JS/asset-compatible changes}` |
+
+### CLI / Library / Package Registry
+
+| Item | Value |
+|------|-------|
+| Registry / Channel | `{npm / PyPI / crates.io / Homebrew / GitHub Releases}` |
+| Versioning & Provenance | `{SemVer tag, changelog, signed release/provenance attestations}` |
+| Rollback | `{deprecate/yank broken version and publish patch release}` |
 
 ## Deployment Scripts
 

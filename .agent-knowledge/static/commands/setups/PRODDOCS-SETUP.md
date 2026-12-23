@@ -1,6 +1,6 @@
 # SETUPPRODDOCS — Initialize Production Documentation
 
-Use this prompt manually to populate or refine network-topology and deployment documentation. It supports both existing and planned infrastructure. This task changes documentation only.
+Use this prompt manually to populate or refine network-topology and deployment/distribution documentation (servers, app stores, installers/updaters, or package registries). It supports both existing and planned infrastructure. This task changes documentation only.
 
 ## Select a Mode First
 
@@ -27,8 +27,8 @@ Do not begin writing production documentation until the user has selected a mode
 ### Existing Infrastructure Mode
 
 1. Gather permitted evidence from manifests, operating documentation, observability tools, and system owners. Do not open or print `.env` files, credentials, private keys, tokens, passwords, or sensitive production data.
-2. Map network boundaries; servers and their roles; connections; ports; firewalls; DNS; TLS; load balancing; Docker networks; and monitoring.
-3. Map deployment strategy, automation, revision source, approvals, checklists, migrations, health checks, rollback, environment management, deployment timing, and alerting.
+2. Map network boundaries; servers and their roles; connections; ports; firewalls; DNS; TLS; load balancing; Docker networks; and monitoring (or mark `NETWORK-TOPOLOGY.md` `Not Applicable` with evidence for offline/local-only desktop, mobile, CLI, or library projects).
+3. Map deployment or distribution strategy (server deploys, desktop signing/installers/auto-updaters, mobile store releases/OTA, or package registry releases), automation, revision source, approvals, checklists, migrations, health checks, rollback, environment management, timing, and alerting.
 4. Separate evidenced current conditions, approved operating decisions, and unapplied proposals.
 
 ### Planned Infrastructure Mode

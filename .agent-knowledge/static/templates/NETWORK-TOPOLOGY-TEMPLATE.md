@@ -4,8 +4,10 @@
 >
 > Use this file as the structural guide. Write or update its output in `.agent-knowledge/dynamic/docs/prod/NETWORK-TOPOLOGY.md`.
 
-> **Server:** {hostname}
-> **Terakhir diperbarui:** {YYYY-MM-DD}
+> **Server / Scope:** `{hostname or Not Applicable for offline/local-only software}`
+> **Last Updated:** {YYYY-MM-DD}
+
+> If the project has no server or network infrastructure (for example, an offline CLI, local-only desktop app, or pure library), mark the output `Not Applicable` with the supporting reason and omit the sections below.
 
 ---
 
