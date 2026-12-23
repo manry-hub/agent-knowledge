@@ -22,8 +22,9 @@
 | System-of-Interest | `{Product Name}` |
 | Version / Date | `{v1.0 / YYYY-MM-DD}` |
 | Issuing Organization / Authors | `{team or role}` |
-| Project Type | `{Monolith / Fullstack}` |
-| Git Location | `{apps/ — single repository} / {backend/ and frontend/ — dual repository}` |
+| Project Type | `{Web / API / Fullstack / Monolith / Desktop / Mobile / CLI / Library / Hybrid}` |
+| Target Platform(s) | `{Browser / Windows, macOS, Linux / iOS, Android / Server / Cross-platform}` |
+| Git Location | `{single repository / monorepo / multi-repository}` |
 
 ### Stakeholders & Concerns
 
@@ -39,85 +40,103 @@
 | Viewpoint | Conventions / Models Used | Target Document / Section |
 | --- | --- | --- |
 | Context & Functional | System context diagram, component table, sequence/data flow | `ARCHITECTURE.md` (Sections 1–4) |
-| Information / Data | ERD, relational schema, indexing & migration tables | `DATABASE.md` |
-| Security | Trust boundaries, AuthN/AuthZ matrices, control tables | `ARCHITECTURE.md` (Section 5), `AUTHENTICATION.md`, `AUTHORIZATION.md`, `SECURITY.md` |
-| Deployment & Infrastructure | Topology diagrams, environment & network tables | `ARCHITECTURE.md` (Section 6), `NETWORK-TOPOLOGY.md`, `DEPLOYMENT.md` |
+| Information / Data | ERD, schema (server DB, local/embedded storage, or N/A), indexing & migration tables | `DATABASE.md` |
+| Security | Trust boundaries, AuthN/AuthZ matrices, sandbox/IPC/signing/storage controls | `ARCHITECTURE.md` (Section 5), `AUTHENTICATION.md`, `AUTHORIZATION.md`, `SECURITY.md` |
+| Deployment & Distribution | Runtime topology, environments, CI/CD, app store/installer/updater/package release | `ARCHITECTURE.md` (Section 6), `NETWORK-TOPOLOGY.md`, `DEPLOYMENT.md` |
 
 ## 1. System Design
 
 ### Architecture Pattern
 
-`{Monolith / Modular Monolith / Microservices / Layered Architecture}`
+`{Monolith / Modular Monolith / Microservices / Layered / MVVM / Clean Architecture / Main-Renderer (IPC) / CLI Pipeline / Library}`
 
 **Rationale:** `{why this pattern was selected}`
 
 ### High-Level Diagram
 
 ```text
-{textual description of system flow — replace with a diagram later if needed}
+{replace with the actual system context / boundary diagram for your project type}
 
-[Client] → [Nginx] → [Backend PHP/Node/Go] → [DB]
-                           ↓
-                      [Cache/Redis]
-                           ↓
-                      [Queue Worker] → [External API]
+Example (Web / API):
+[Client] → [Reverse Proxy] → [API / Backend] → [DB / Cache / Queue / External API]
+
+Example (Desktop — Electron / Tauri):
+[Renderer / Webview] ⇄ [Preload / Typed IPC] ⇄ [Main / Rust Core] → [OS APIs / Local DB / Remote API]
+
+Example (Mobile):
+[UI Screens / State] → [Domain / Use Cases] → [Local Storage / Secure Store] & [Remote API / Native Bridge]
 ```
 
 ## 2. Component Breakdown
 
 | Component | Type | Responsibility | Technology |
 |----------|------|----------------|------------|
-| `{API Server}` | Backend | `{description}` | `{technology}` |
-| `{Admin Panel}` | Frontend | `{description}` | `{technology}` |
-| `{Public Site}` | Frontend | `{description}` | `{technology}` |
-| `{Worker}` | Background | `{description}` | `{technology}` |
+| `{Core / API / Main Process}` | `{Backend / Core / Privileged}` | `{description}` | `{technology}` |
+| `{UI / Client / Renderer}` | `{Web / Desktop / Mobile UI}` | `{description}` | `{technology}` |
+| `{Local Storage / Worker / Native Module}` | `{Storage / Background / Bridge}` | `{description}` | `{technology}` |
 
-## 3. Routing & Middleware Strategy
+## 3. Interface, Routing & Communication Strategy
 
-### Monolith (Laravel/Node)
+> Keep only the subsection(s) that match the project type; remove or mark others N/A.
 
-- Route groups per module
-- Middleware: auth, role, permission
-- Namespace convention
+### Web / API / Fullstack
 
-### Fullstack (API + SPA)
+- Route groups or API prefix (e.g., `/api/v1`), versioning, and module namespaces
+- Middleware chain: auth, role/permission, rate limiting, validation
+- Session/token strategy (cookie, JWT, Sanctum, OAuth) and CORS policy
 
-- API prefix: `/api/v1`
-- Auth: token-based (Sanctum/JWT/Session)
-- CORS policy
+### Desktop (Electron / Tauri / Native)
+
+- Process boundary and privileged core responsibilities
+- Typed IPC channels/commands, request-response vs push events, and input validation
+- Deep links / custom URL schemes, file associations, tray/menu, and OS integrations
+
+### Mobile (iOS / Android / Flutter / React Native)
+
+- Navigation hierarchy (stacks, tabs, shells, auth guards)
+- Deep links / universal links and native bridge (`MethodChannel` / JSI / native modules)
+- Offline-first sync, background tasks, and push notification routing
+
+### CLI / Library / SDK
+
+- Command grammar or public API surface and semver compatibility policy
+- Exit codes, stdout/stderr contract, configuration precedence, and error types
 
 ## 4. Data Flow
 
 ```text
 {description of how data flows between components}
 
-[Form Submit] → [Validate] → [Controller] → [Service] → [DB]
-                                  ↓
-                            [Queue Job] → [Notify]
+[Input / User Action / Event] → [Validate] → [Handler / Use Case / IPC] → [Store / API / OS]
+                                                    ↓
+                                         [Background Job / Event / Notify]
 ```
 
 ## 5. Security Plan
 
+> Keep controls applicable to the project type and mark inapplicable rows `N/A` with a brief reason.
+
 | Area | Strategy |
 |------|----------|
-| Authentication | `{strategy}` |
-| Authorization | `{RBAC / ABAC / custom}` |
-| CSRF | `{protection}` |
-| XSS | `{output escaping}` |
-| SQL Injection | `{ORM / prepared statements}` |
-| File Upload | `{validation + storage}` |
+| Authentication | `{session/token/OAuth/biometric/local-only/N/A}` |
+| Authorization | `{RBAC / ABAC / OS capabilities / scoped permissions / N/A}` |
+| Input & Injection Protection | `{validation, ORM/prepared statements, path sanitization, escaping}` |
+| Web Controls (CSRF / XSS / CSP / CORS) | `{strategy or N/A}` |
+| Desktop Controls (Process Isolation / IPC / Sandbox / Signing) | `{contextIsolation, capability allowlist, CSP, code signing, updater verification, or N/A}` |
+| Mobile Controls (Secure Storage / Cert Pinning / Permissions) | `{Keychain/Keystore, runtime permissions, TLS pinning, or N/A}` |
+| File / Data Handling | `{validation, encryption at rest, temp-to-rename atomic writes, or N/A}` |
 
-## 6. Deployment Architecture
+## 6. Deployment & Distribution Architecture
 
 ```text
-{Environment} → {Server} → {CI/CD} → {Monitoring}
+{Source / Build} → {CI/CD & Signing} → {Server / App Store / Installer / Registry} → {Update / Monitoring}
 ```
 
-| Environment | Server | Domain | Branch |
+| Environment / Channel | Target (Server / OS / Store / Registry) | Endpoint / Artifact / Domain | Branch / Tag |
 |------------|--------|--------|--------|
-| Local | `{localhost}` | — | `dev/feat` |
-| Staging | `{server}` | `{staging.example.com}` | `dev` |
-| Production | `{server}` | `{example.com}` | `main` |
+| Local / Dev | `{localhost / simulator / dev build}` | `{—}` | `feature/*` |
+| Staging / Beta | `{staging server / TestFlight / internal track / beta feed}` | `{URL or artifact}` | `develop` |
+| Production / Stable | `{prod server / App Store / Play Store / DMG/MSI/AppImage / registry}` | `{URL, package, or feed}` | `main` / tag |
 
 ## 7. Key Decisions (Architecture Rationale)
 
@@ -138,32 +157,34 @@
 # Technology Stack — {Product Name}
 
 > **Output:** `.agent-knowledge/dynamic/docs/dev/sdd/TECHNOLOGYSTACK.md`
-> **Purpose:** Canonical list of technologies, versions, and their roles in the system.
+> **Purpose:** Canonical list of technologies, versions, and their roles in the system. Include only layers applicable to this project.
 
 | Layer | Technology | Version | Role |
 |-------|------------|---------|------|
-| Backend | `{framework}` | `{version}` | `{role}` |
-| Frontend | `{framework}` | `{version}` | `{role}` |
-| Database | `{engine}` | `{version}` | `{role}` |
-| Cache | `{engine}` | `{version}` | `{role}` |
-| Queue | `{engine}` | `{version}` | `{role}` |
-| Search | `{engine}` | `{version}` | `{role}` |
-| Storage | `{engine}` | `{version}` | `{role}` |
-| Web Server | `{engine}` | `{version}` | `{role}` |
+| Platform / Target OS | `{Web / iOS / Android / Windows / macOS / Linux / Server}` | `{min version}` | `{target runtime}` |
+| Core / Backend / Runtime | `{framework or runtime}` | `{version}` | `{role}` |
+| UI / Frontend / Client | `{framework or UI kit}` | `{version}` | `{role}` |
+| State / Navigation | `{library or router}` | `{version}` | `{role}` |
+| Database / Local Storage | `{Postgres / SQLite / Room / MMKV / Keychain / N/A}` | `{version}` | `{role}` |
+| Cache / Queue / Search | `{engine or N/A}` | `{version}` | `{role}` |
+| Packaging / Distribution / Updater | `{Docker / electron-builder / Tauri bundler / EAS / Store / N/A}` | `{version}` | `{role}` |
+| Testing / Observability | `{Vitest / Jest / Playwright / Maestro / Sentry / N/A}` | `{version}` | `{role}` |
 
 ---
 
-# Database Plan — {Product Name}
+# Database / Storage Plan — {Product Name}
 
 > **Output:** `.agent-knowledge/dynamic/docs/dev/sdd/DATABASE.md`
-> **Purpose:** Database blueprint: ERD, schema, relationships, and indexing strategy.
+> **Purpose:** Data persistence blueprint — server database, embedded/local storage (SQLite, Room, Core Data, MMKV, Keychain, local files), schema, relationships, and indexing strategy. Mark `Not Applicable` with evidence if the project is stateless.
 
 ## 1. Database Topology
 
-| Connection | DB Engine | Database Name | Purpose |
+> Covers server databases, embedded/local storage (SQLite, Room, Core Data, MMKV, Keychain, local files), or `Not Applicable` if stateless.
+
+| Connection / Store | Engine / Mechanism | Name / Location | Purpose |
 |-----------|----------|---------------|---------|
-| `{default}` | `{MySQL/PostgreSQL}` | `{database_name}` | Primary data |
-| `{connection_2}` | `{engine}` | `{database_name}` | `{purpose}` |
+| `{default}` | `{PostgreSQL / MySQL / SQLite / Room / MMKV / SecureStore}` | `{database_name or path}` | Primary data |
+| `{store_2}` | `{engine or OS keychain}` | `{name or key namespace}` | `{purpose}` |
 
 ## 2. Table Schemas
 

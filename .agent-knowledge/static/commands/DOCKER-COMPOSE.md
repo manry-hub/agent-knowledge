@@ -9,9 +9,12 @@ Gunakan aturan ini setiap kali membuat atau mengubah `docker-compose.yml` / `com
 - Pin versi image spesifik (mis. `postgres:16.4-alpine`), JANGAN `latest`. Untuk production sebaiknya pin digest.
 - Urutkan Dockerfile agar cache efektif: salin file dependency dulu (`package*.json`, `requirements.txt`, `go.mod`), install, baru salin source.
 - Gunakan BuildKit cache mount (`RUN --mount=type=cache,...`) untuk package manager.
+- Gunakan BuildKit secret (`--mount=type=secret`) untuk secret saat build — JANGAN tanam secret di `ENV` atau `ARG`.
+- Tambahkan smoke test singkat di stage build sebelum final stage (mis. `RUN /app/server --version`) agar error build tertangkap lebih awal.
+- Dukung multi-arch bila diperlukan dengan `--platform linux/amd64,linux/arm64`.
 - WAJIB ada `.dockerignore` (`.git`, `node_modules`, `.env`, `*.log`, `dist` sesuai kebutuhan, `docker-compose*.yml`).
 - Jalankan sebagai user non-root (`USER`), hapus cache package manager dalam layer yang sama (`--no-cache`, `rm -rf /var/lib/apt/lists/*`).
-- Gabungkan perintah `RUN` yang berkaitan untuk mengurangi layer.
+- Gabungkan perintah `RUN` yang berkaitan untuk mengurangi layer; gunakan `dive <image>:<tag>` untuk mengecek ukuran layer bila image terlalu besar.
 
 ### 1.1 Siklus hidup image
 
@@ -38,10 +41,13 @@ docker rmi registry.example.com/myteam/web:1.0.0
 - `restart: unless-stopped` (production) atau `no`/`on-failure` (dev/job sekali jalan)
 - `init: true` agar proses zombie/sinyal ditangani benar
 - `healthcheck` yang ringan (interval 10-30s, timeout 3-5s, retries 3-5, `start_period` sesuai waktu boot)
-- `logging` dengan rotasi: 
+- `logging` dengan rotasi (kirim log terstruktur JSON ke `stdout`/`stderr`, jangan tulis ke file di dalam container):
   ```yaml
-  logging:  driver: json-file  options:    max-size: "10m"    max-file: "3"
-  
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
   ```
 - `depends_on` dengan `condition: service_healthy` untuk dependensi (DB, cache), bukan sekadar urutan start
 - `stop_grace_period` sesuai kebutuhan shutdown aplikasi (default 10s; naikkan untuk DB/worker)
@@ -50,7 +56,10 @@ docker rmi registry.example.com/myteam/web:1.0.0
 
 - `security_opt: ["no-new-privileges:true"]`
 - `cap_drop: [ALL]`, tambahkan `cap_add` hanya yang benar-benar perlu
-- `read_only: true` bila aplikasi mendukung; sediakan path tulis yang diperlukan secara eksplisit
+- `read_only: true` bila aplikasi mendukung; sediakan path tulis yang diperlukan secara eksplisit (mis. `tmpfs: [/tmp]`)
+- Di CI, scan image dengan Trivy, Grype, atau Snyk (gagalkan build pada CVE HIGH/CRITICAL) sebelum push ke registry
+- Untuk rilis production, sign image dengan `cosign`/Notary dan verifikasi signature (`DOCKER_CONTENT_TRUST=1` bila didukung registry)
+- Di CI, gunakan `docker compose up --exit-code-from <service>` agar exit code container test diteruskan ke job, dan jangan telan exit code `docker run` dengan `|| true`
 
 ### 2.3 Network
 
@@ -99,6 +108,7 @@ docker rmi registry.example.com/myteam/web:1.0.0
 - \[ \] Secret tidak hardcode; `.env.example` tersedia
 - \[ \] Network dipisah (backend internal)
 - \[ \] Container non-root, `no-new-privileges`, `cap_drop` diterapkan jika memungkinkan
+- \[ \] Tidak ada secret di `ENV`/`ARG` build; image di-scan (Trivy/Grype/Snyk) di CI bila siap rilis
 - \[ \] Tidak ada `version:`; tidak ada tag `latest`
 - \[ \] Validasi: `docker compose config` tanpa error
 

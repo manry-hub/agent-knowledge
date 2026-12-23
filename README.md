@@ -258,6 +258,12 @@ Pass a target directory to install somewhere else:
 agent-knowledge init ./my-project
 ```
 
+You can optionally limit installed codestyle guides with `--stack` and omit optional `antislop/`, `agents/`, and `commands/` with `--profile minimal` (supported on both `init` and `update`):
+
+```
+agent-knowledge init ./my-project --stack react,go --profile minimal
+```
+
 The CLI merges directories and asks before replacing each conflicting file in an interactive terminal. If conflicts exist in a non-interactive environment, it stops before writing. Use --force to replace all conflicting files:
 
 ```

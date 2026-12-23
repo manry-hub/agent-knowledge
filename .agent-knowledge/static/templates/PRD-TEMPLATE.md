@@ -13,9 +13,9 @@
 
 ### Elevator Pitch
 
-**{One or two sentences: what this product is and who it serves.}**
+**{One or two sentences: what this product is, who it serves, and what platform(s) it targets.}**
 
-Example: "SIWASJADA v2 is a regional taxpayer information system for BAPENDA Tangerang Regency that integrates portals, external services, comparisons, and inspections in one platform."
+Example: "{Product Name} is a {web / desktop / mobile / CLI / hybrid} {type of product} for {target audience} that {primary capability or outcome}."
 
 ### Problem Statement
 
