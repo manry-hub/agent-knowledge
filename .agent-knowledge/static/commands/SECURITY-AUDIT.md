@@ -14,6 +14,11 @@ When installed globally in `~/.agents/skills/owasp-secure-agent-playbook/`, sele
 - **Supply Chain, Secrets & Design**: `sca-audit`, `secrets-scan`, `prd-securability-enhancement`, `securability-engineering`, `securability-engineering-review`, `security-guidance`.
 - **AI, LLM & Agentic Systems**: `agent-security-audit`, `agentic-ai-risk-assess`, `ai-security-verification`, `llm-risk-assess`, `mcp-server-review`, `multi-agentic-threat-model`, `prompt-injection-test`.
 
+**Mandatory execution gate:** Reading only the router `~/.agents/skills/owasp-secure-agent-playbook/SKILL.md` is NOT sufficient. Before inspecting source code or issuing findings, you MUST:
+1. Read each selected sub-procedure at `~/.agents/skills/owasp-secure-agent-playbook/upstream/plugins/<plugin>/skills/<skill-name>/SKILL.md`.
+2. Read the referenced `plays/...` file (and any cited `data/` or `templates/` files) from the same plugin directory (falling back to `upstream/` if absent).
+3. Include a **Procedures Executed** section at the top of the audit report listing the exact skill(s), play(s), and any tool/procedure that could not be run.
+
 Review for:
 
 -   Authentication and session handling flaws
