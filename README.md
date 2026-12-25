@@ -32,7 +32,7 @@ flowchart TD
   ui -->|Yes| design[Consult DESIGN.md and update affected guidance]
   design --> work
   inspect --> docsIndex[Consult living documentation index]
-  docsIndex --> product[PRD and development SDDs]
+  docsIndex --> product[PRD, user flows, and development SDDs]
   docsIndex --> production[Network topology and deployment]
   docsIndex --> decisions[Architectural decisions]
   product --> work
@@ -48,7 +48,7 @@ flowchart TD
 
   inspect --> prompt{Manual task prompt selected?}
   prompt -->|Development docs| devSetup[DEVDOCS-SETUP: existing or new project]
-  prompt -->|Design| designSetup[DESIGN-SETUP: existing or new application]
+  prompt -->|Design| designSetup["DESIGN-SETUP: 9-pillar baseline & design-tool sync"]
   prompt -->|Production docs| prodSetup[PRODDOCS-SETUP: existing or planned infrastructure]
   prompt -->|Other| taskPrompt[Debug, cleanup, security audit, UI audit, or Compose guidance]
   devSetup --> work
@@ -89,7 +89,8 @@ This is a decision guide, not a requirement to create every artifact for every t
 | Security requirements during implementation                                                                                    | Applicable controls in [security baseline](.agent-knowledge/static/rules/SECURITY-BASELINE.md)                                                                          |
 | Project stack and testing                                                                                                      | Matching guides in [codestyle](.agent-knowledge/static/rules/codestyle/); shared practices are in [coding standards](.agent-knowledge/static/rules/CODING-STANDARDS.md) |
 | UI direction, interactions, or design system                                                                                   | Root [DESIGN.md](DESIGN.md); update affected guidance as decisions and implementation evolve                                                                            |
-| Web UI compliance, accessibility, and interaction guidelines                                                                   | [Web interface guidelines](.agent-knowledge/static/rules/WEB-INTERFACE-GUIDELINES.md) and [UI visual rules](.agent-knowledge/static/rules/antislop/UI.md)               |
+| Web UI compliance, accessibility, and interaction guidelines                                                                   | [Web interface guidelines](.agent-knowledge/static/rules/WEB-INTERFACE-GUIDELINES.md) and [UI visual rules](.agent-knowledge/static/rules/antislop/UI.md) (detailed catalog in `antislop/details/`) |
+| FigCraft MCP design work                                                                                                       | [FigCraft rules](.agent-knowledge/static/rules/FIGCRAFT.md)                                                                                                                                             |
 | Tiered testing and Orca QA orchestration                                                                                       | [Orca isolated testing](.agent-knowledge/static/rules/ORCA-ORCHESTRATION.md)                                                                                            |
 
 
@@ -104,7 +105,7 @@ Inspect manifests, lockfiles, runtime versions, and tool configuration before ru
 | `.agent-knowledge/static/commands/`          | Task-specific prompts, invoked manually when relevant.                                                                                  |
 | `.agent-knowledge/static/agents/`            | Role profiles, read in the current session when explicitly requested.                                                                   |
 | `.agent-knowledge/static/templates/`         | Canonical structures for documents and records; copy the structure into the output rather than editing the template.                    |
-| `.agent-knowledge/dynamic/docs/`             | Living product, design, security, and production documentation; see the [documentation index](.agent-knowledge/dynamic/docs/README.md). |
+| `.agent-knowledge/dynamic/docs/`             | Living product, user flow (`dev/USER-FLOW.md` & `dev/flows/`), design, security, and production documentation; see the [documentation index](.agent-knowledge/dynamic/docs/README.md). |
 | `.agent-knowledge/dynamic/docs/notes/`       | ADRs and specifications created for the project.                                                                                        |
 | `.agent-knowledge/dynamic/workflows/`        | Numbered execution plans for substantial multi-stage implementation.                                                                    |
 | `.agent-knowledge/dynamic/reports/tasks/`    | Numbered reports for substantial or long-running work.                                                                                  |
@@ -120,8 +121,8 @@ These are Markdown instructions to give to an agent, not CLI subcommands. Read t
 
 | Prompt                                                                      | Purpose                                                                                              |
 | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| [DEVDOCS-SETUP](.agent-knowledge/static/commands/setups/DEVDOCS-SETUP.md)   | Initialize or refine the PRD and development SDDs for an existing or new project.                    |
-| [DESIGN-SETUP](.agent-knowledge/static/commands/setups/DESIGN-SETUP.md)     | Initialize or update root `DESIGN.md` for an existing or new application.                            |
+| [DEVDOCS-SETUP](.agent-knowledge/static/commands/setups/DEVDOCS-SETUP.md)   | Initialize or refine the PRD, user flows, and development SDDs for an existing or new project.       |
+| [DESIGN-SETUP](.agent-knowledge/static/commands/setups/DESIGN-SETUP.md)     | Initialize or update root `DESIGN.md` (9-pillar baseline and external design-tool sync if in scope). |
 | [PRODDOCS-SETUP](.agent-knowledge/static/commands/setups/PRODDOCS-SETUP.md) | Document existing or planned network topology and deployment.                                        |
 | [DEBUG](.agent-knowledge/static/commands/DEBUG.md)                          | Diagnose a reported bug before proposing a minimal fix.                                              |
 | [CLEANUP](.agent-knowledge/static/commands/CLEANUP.md)                      | Audit cleanup candidates, then execute only the approved scope.                                      |
@@ -191,7 +192,7 @@ npx skills@latest add emilkowalski/skills -g
 
 ## Primary Security Skill (`owasp-secure-agent-playbook`)
 
-Installed globally at `~/.agents/skills/owasp-secure-agent-playbook/` with its vendored `upstream/` procedures, plays, templates, and datasets for offline-safe security assessments and audits (not routine implementation work). Load only the smallest matching procedure:
+Installed globally at `~/.agents/skills/owasp-secure-agent-playbook/` with its vendored `upstream/` procedures, plays, templates, and datasets for offline-safe security assessments and audits (not routine implementation work). Load only the smallest matching procedure; for audits, open the selected `upstream/plugins/<plugin>/skills/<skill-name>/SKILL.md` and its referenced `plays/` checklist (do not stop at the top-level router `SKILL.md`) and report the exact procedures executed or skipped:
 
 | Plugin | Sub-skills | Primary use |
 | --- | --- | --- |
@@ -218,7 +219,7 @@ Optional tool integrations. Use them when they match the task and are available 
 
 | MCP server                                                                                                  | Recommended use                                                                        |
 | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [FigCraft MCP](https://github.com/storytold/figcraft)                                                       | Create and edit designs, inspect documents as JSON, and render previews.               |
+| [FigCraft MCP](https://github.com/storytold/figcraft)                                                       | Create and edit designs, inspect documents as JSON, and render previews (see [FIGCRAFT.md](.agent-knowledge/static/rules/FIGCRAFT.md)). |
 | [Pencil MCP](https://github.com/highagency/pencil-desktop-releases)                                         | Reading or editing Pencil designs and `.pen` files.                                    |
 | [Playwright MCP](https://github.com/microsoft/playwright-mcp)                                               | Browser-based user flows and end-to-end checks.                                        |
 | [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)                                | Runtime diagnostics for console, network, styles, performance, or memory.              |
