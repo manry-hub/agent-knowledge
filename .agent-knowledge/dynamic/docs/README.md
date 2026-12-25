@@ -5,6 +5,8 @@ Use this index to select only the project documents relevant to the task. Treat 
 | Document | Use for |
 | --- | --- |
 | `dev/PRD.md` | Product vision, users, scope, features, user stories, and acceptance criteria. |
+| `dev/USER-FLOW.md` | UX information architecture, screen inventory, state matrix, and user flow index (or inline flows for small/medium apps). |
+| `dev/flows/FLOW-{incremental-number}-{summary}.md` | Detailed multi-file user flow diagram (Mermaid), step-by-step transitions, edge cases, and traceability. |
 | `dev/sdd/ARCHITECTURE.md` | System boundaries, architecture, components, integrations, security, deployment, and decisions. |
 | `dev/sdd/TECHNOLOGYSTACK.md` | Technology choices, versions, and roles. |
 | `dev/sdd/DATABASE.md` | Data storage topology, schema (server DB, embedded/local storage, or N/A), relations, indexes, migrations, and seed data. |

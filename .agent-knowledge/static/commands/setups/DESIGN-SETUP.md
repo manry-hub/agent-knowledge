@@ -13,7 +13,7 @@ Do not begin writing `DESIGN.md` until the user has selected a mode.
 
 ## Procedure
 
-1. Read `AGENTS.md`, applicable local instructions, the root `DESIGN.md`, and relevant product documents. Preserve design decisions that remain valid.
+1. Read `AGENTS.md`, applicable local instructions, the root `DESIGN.md`, and relevant product/UX documents (including `dev/PRD.md`, `dev/USER-FLOW.md`, and any `dev/flows/FLOW-*.md` when present). Preserve design decisions that remain valid.
 2. Follow the procedure for the selected mode.
 
 ### Existing Project Mode
@@ -21,7 +21,7 @@ Do not begin writing `DESIGN.md` until the user has selected a mode.
 1. Identify the frontend stack, entry points, primary routes or screens, layouts, design tokens, stylesheets, shared components, fonts, icons, and visual assets in the codebase. Follow the project's declared framework version and package manager.
 2. To understand the UI structurally, use `codebase-memory-mcp` tools (`search_graph`, `trace_path`, `get_code_snippet`) when available; verify material findings in source code.
 3. For UI/UX work, review compliance with [Web interface guidelines](../../rules/WEB-INTERFACE-GUIDELINES.md) (`.agent-knowledge/static/rules/WEB-INTERFACE-GUIDELINES.md`) and `.agent-knowledge/static/rules/antislop/UI.md` during design audits. When installed globally (`~/.agents/skills/`), use `ui-research` for evidence-based UI research and `learn-taste` at the end of a session to capture user design corrections with reasons into `DESIGN.md`. If a tool or skill is unavailable, follow the installation instructions in `AGENTS.md` before relying on it.
-4. If the application can run or is already open, inspect relevant pages and states with Playwright MCP. Use Chrome DevTools MCP to inspect computed styles or visual problems that are difficult to confirm from source. If the project contains a `.pen` file or the user requests Pencil work, read the Pencil skill and use Pencil MCP. If the relevant tool is unavailable, proceed from the available source and assets, then state the runtime-inspection limitation.
+4. If the application can run or is already open, inspect relevant pages and states with Playwright MCP. Use Chrome DevTools MCP to inspect computed styles or visual problems that are difficult to confirm from source. When the project includes design-tool files or the user requests work in an external design tool via MCP (for example, inspecting frames, artboards, tokens, or previews), read the matching tool skill if available and use that MCP server. If the relevant tool is unavailable, proceed from the available source and assets, then state the runtime-inspection limitation.
 5. Record findings in three clear groups:
    - **Current appearance:** patterns evidenced by source code or the observed UI.
    - **User direction:** explicitly requested preferences or visual changes.
@@ -43,7 +43,7 @@ Document only what helps subsequent UI work. For an existing project, record evi
 - Visible or approved visual principles and product character.
 - Colors, typography, spacing scale, grids, breakpoints, radii, borders, elevation, and motion actually in use.
 - Layout and navigation patterns, shared components, iconography, illustrations, photography, and asset-usage rules.
-- Relevant component states such as hover, focus, active, disabled, loading, empty, error, and success.
+- Relevant component states such as hover, focus, active, disabled, loading, empty, error, and success (aligned with `dev/USER-FLOW.md` and `dev/flows/` when available).
 - Implemented or requested responsive behavior, accessibility, contrast, keyboard support, and reduced motion.
 - Material visual inconsistencies, their locations, and proposed fixes.
 

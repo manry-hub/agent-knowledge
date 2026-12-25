@@ -6,6 +6,7 @@
 
 > **Status:** `{PLANNING / CURRENT}` — choose according to product status and change only with evidence or discussion.
 > **Purpose:** Single source of truth for product vision, user stories, and planned features.
+> **Related UX Flows:** Document detailed navigation, screen inventories, branching flows, and UI states in `.agent-knowledge/dynamic/docs/dev/USER-FLOW.md` (and `.agent-knowledge/dynamic/docs/dev/flows/FLOW-{n}-{summary}.md` for multi-file projects) using `USER-FLOW-TEMPLATE.md`.
 
 ---
 
