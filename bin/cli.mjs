@@ -24,6 +24,7 @@ const pluginReferencesPath =
   /^\.agent-knowledge\/skills\/[^/]+\/upstream\/plugins\/[^/]+\/skills\/[^/]+\/references$/;
 const pluginReferencesTarget = '../../../../data';
 const dynamicTaskReportPath = /^\.agent-knowledge\/dynamic\/reports\/tasks\/.+\.md$/;
+const dynamicNucleiReportPath = /^\.agent-knowledge\/dynamic\/reports\/vulnerability\/nuclei\/.+\.json$/i;
 
 export function printHelp(write = (message) => process.stdout.write(message)) {
   write([
@@ -227,7 +228,9 @@ async function collectEntry(sourcePath, relativePath, sourceBoundary, entries, a
     throw new Error('The template contains an unsupported filesystem entry: ' + relativePath);
   }
 
-  if (dynamicTaskReportPath.test(relativePath.split(pathSeparator).join('/'))) return;
+  const portableRelativePath = relativePath.split(pathSeparator).join('/');
+  if (dynamicTaskReportPath.test(portableRelativePath)) return;
+  if (dynamicNucleiReportPath.test(portableRelativePath)) return;
 
   entries.push({ relativePath, sourcePath: resolvedPath });
 }

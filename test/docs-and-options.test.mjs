@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -131,4 +131,25 @@ test('CLI parses and filters --stack and --profile minimal', async () => {
   await assert.rejects(stat(path.join(target, '.agent-knowledge/static/rules/codestyle/REACT.md')));
   await assert.rejects(stat(path.join(target, '.agent-knowledge/static/rules/antislop/UI.md')));
   await assert.rejects(stat(path.join(target, '.agent-knowledge/static/agents/tester.md')));
+});
+
+test('collectTemplateFiles excludes generated Nuclei JSON reports while keeping dashboard files', async () => {
+  const source = path.join(temporaryRoot, 'nuclei-exclusion-source');
+  const vulnerabilityDir = path.join(source, '.agent-knowledge/dynamic/reports/vulnerability');
+  const nucleiDir = path.join(vulnerabilityDir, 'nuclei');
+
+  await mkdir(nucleiDir, { recursive: true });
+  await writeFile(path.join(source, 'AGENTS.md'), '# Agents\n');
+  await writeFile(path.join(vulnerabilityDir, 'dashboard.html'), '<!doctype html>\n');
+  await writeFile(path.join(vulnerabilityDir, 'data.js'), 'window.REPORT_DATA = { findings: [] };\n');
+  await writeFile(path.join(nucleiDir, '.gitkeep'), '');
+  await writeFile(path.join(nucleiDir, '2026-12-26-12-00.json'), '[]\n');
+
+  const files = await collectTemplateFiles(source);
+  const paths = files.map((entry) => entry.relativePath.split(path.sep).join('/'));
+
+  assert.ok(paths.includes('.agent-knowledge/dynamic/reports/vulnerability/dashboard.html'));
+  assert.ok(paths.includes('.agent-knowledge/dynamic/reports/vulnerability/data.js'));
+  assert.ok(paths.includes('.agent-knowledge/dynamic/reports/vulnerability/nuclei/.gitkeep'));
+  assert.ok(!paths.includes('.agent-knowledge/dynamic/reports/vulnerability/nuclei/2026-12-26-12-00.json'));
 });

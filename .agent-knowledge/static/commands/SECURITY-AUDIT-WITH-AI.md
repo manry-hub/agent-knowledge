@@ -4,7 +4,7 @@ Safety rules:
 
 - Never open, read, or print secret files or secret values. For secret detection, use a scanner that redacts values and reports only file, category, and finding status. If no such method is available, mark the category unverified and give the user safe local scan steps.
 - Redact personal, production, and credential data from evidence, logs, reports, and chat. Use placeholders in example fixes; never include real secret values.
-- Follow `.agent-knowledge/static/rules/SAFE-OPERATIONS.md` for detailed data-handling rules. This audit is read-only; do not modify files or trigger external side effects.
+- Follow `.agent-knowledge/static/rules/SAFE-OPERATIONS.md` for detailed data-handling rules. This audit is read-only for application source code; do not modify application code or trigger external side effects.
 
 ## Primary Security Procedures (`owasp-secure-agent-playbook`)
 
@@ -42,3 +42,14 @@ For each finding give me:
 
 Then list all findings ranked by severity. Do NOT modify any code until I approve.
 If a category is clean, say so explicitly rather than staying silent.
+
+## Mandatory Vulnerability Dashboard Recording
+
+After completing the audit, you MUST record all findings in `.agent-knowledge/dynamic/reports/vulnerability/data.js` by updating the `window.REPORT_DATA` object. Do **not** read or modify `dashboard.html` — it automatically loads `./data.js`.
+
+- Set `scanner` to `"ai audit"` for every finding produced by this audit.
+- Preserve existing findings from other scanners (such as `"nuclei"`) unless the user explicitly asks to clear them.
+- Populate the required fields (`id`, `scanner`, `finding`, `severity`, `status`) and available optional fields (`target`, `cwe`, `description`, `remediation`, `evidence`).
+- Map severity to lowercase values accepted by the dashboard (`"critical"`, `"high"`, `"medium"`, `"low"`, `"info"`) and default new findings to `status: "open"`.
+- Update `meta.scanDate` (ISO 8601 UTC timestamp) and set `meta.isSampleData` to `false` once real findings replace sample entries.
+- Redact all personal, production, and credential data in `evidence`, `description`, and `target` before writing to `data.js`; never embed real secret values.
