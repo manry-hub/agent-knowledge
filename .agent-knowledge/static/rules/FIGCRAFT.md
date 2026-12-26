@@ -77,16 +77,11 @@ Do **not** jump straight into designing feature screens before establishing a de
 
 ## 6. Visual Quality, Accessibility & Mobile Rules
 
-- **Anti-slop discipline (`UI.md` / `UI-CATALOG.md`):**
-  - Keep active palettes tight (2–3 core colors + 1 deliberate accent; R-29) and keep glass, glow, shadow, and pill radius within dose caps (R-10–R-13).
-  - Avoid decorative emoji in headings/buttons/lists (R-04), generic buzzwords (R-16), vague CTAs like "Get Started" (R-15), and unlabeled fake data (R-17, R-18, R-23, R-38).
-- **Accessibility baseline (`ui-designer.md` / `WEB-INTERFACE-GUIDELINES.md` / R-25):**
-  - Minimum contrast **4.5:1** for normal text and **3:1** for large text (18px+), including over gradients.
-  - Clear heading/type hierarchy and explicit interactive states (`default`, `hover`, `active`, `focus`, `disabled`).
-- **Mobile & responsive layout (`LAYOUT-MOBILE.md` / R-03):**
-  - Treat mobile as a distinct reflowed layout (not a squeezed desktop). Define multi-state breakpoints where content actually breaks (single → 2-col → multi-col as needed), not only two device-named widths.
-  - Minimum **44 × 44 px** interactive touch targets with spacing between adjacent targets.
-  - Reserve space for fixed headers/bottom nav bars and device safe areas so content is never covered or clipped.
+Do not duplicate standards here—follow the companion docs directly for every designed frame:
+
+- **Anti-slop & copy:** `antislop/UI.md` (`R-04`, `R-10–R-13`, `R-15–R-18`, `R-23`, `R-29`, `R-38`); open `UI-CATALOG.md` only for matched sections.
+- **Accessibility & states:** `WEB-INTERFACE-GUIDELINES.md` and `ui-designer.md` (`R-25` contrast, type hierarchy, and `default`/`hover`/`active`/`focus`/`disabled` variants).
+- **Mobile & responsive reflow:** `antislop/LAYOUT-MOBILE.md` (`R-03` content-driven breakpoints, touch targets, safe areas, and fixed-bar clearance).
 
 ## 7. Verification & Handoff
 
