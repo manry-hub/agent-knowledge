@@ -2,6 +2,8 @@
 
 AgentKnowledge installs shared agent guidance, prompts, and document templates into software projects with a local CLI. It does not require npm publishing or an npm registry.
 
+![AgentKnowledge graph](graph.png)
+
 ## Agent workflow
 
 [AGENTS.md](AGENTS.md) is the entry point for shared project guidance. Task-specific and more specific instructions apply where relevant. The agent inspects the request and project evidence, selects applicable guidance, and keeps changes within the requested scope.
@@ -9,7 +11,48 @@ AgentKnowledge installs shared agent guidance, prompts, and document templates i
 ```mermaid
 flowchart TD
   request([User request]) --> context[Read AGENTS.md and applicable local instructions]
-  context --> inspect[Inspect request, project state, and relevant evidence]
+  context --> lessons[Check LESSON.md for reusable prevention rules]
+  lessons --> inspect[Inspect request, project state, and relevant evidence]
+
+  inspect --> safety{Sensitive data, overwrite, Git history, or external effect?}
+  safety -->|Yes| safe[Follow SAFE-OPERATIONS.md]
+  safe --> stack
+  inspect --> git{Branch, commit, merge, or PR?}
+  git -->|Yes| gitRules[Follow GIT.md]
+  gitRules --> stack
+  inspect --> security{Implementation has security requirements?}
+  security -->|Yes| securityRules[Consult applicable SECURITY-BASELINE.md controls]
+  securityRules --> stack
+  inspect --> ui{Visual direction, interaction, or design-system work?}
+  ui -->|Yes| design[Consult DESIGN.md, WEB-INTERFACE-GUIDELINES.md, antislop/UI.md, FIGCRAFT.md]
+  design --> stack
+  inspect --> docsIndex[Consult living documentation index]
+  docsIndex --> product[PRD, user flows, and development SDDs]
+  docsIndex --> production[Network topology and deployment]
+  docsIndex --> decisions[Architectural decisions]
+  docsIndex --> testDocs[Test plans, specs, and reports]
+  product --> stack
+  production --> stack
+  decisions --> stack
+  testDocs --> stack
+
+  inspect --> role{Role profile explicitly requested?}
+  role -->|Yes| roleRead[Read matching role profile]
+  roleRead --> roleReady{Profile available?}
+  roleReady -->|Yes| roleApply[Apply profile in current session]
+  roleApply --> stack
+  roleReady -->|Placeholder| roleUnavailable[Tell user profile is not yet available]
+
+  inspect --> prompt{Manual task prompt selected?}
+  prompt -->|Development docs| devSetup[DEVDOCS-SETUP: existing or new project]
+  prompt -->|Design| designSetup["DESIGN-SETUP: 9-pillar baseline & design-tool sync"]
+  prompt -->|Production docs| prodSetup[PRODDOCS-SETUP: existing or planned infrastructure]
+  prompt -->|Other| taskPrompt[Debug, cleanup, security audit, UI audit, or Compose guidance]
+  devSetup --> stack
+  designSetup --> stack
+  prodSetup --> stack
+  taskPrompt --> stack
+
   inspect --> stack[Identify stack, manifests, versions, and applicable codestyle]
   stack --> scope{Substantial or architectural work?}
   scope -->|Yes| plan[Define outcome, scope, assumptions, and checks]
@@ -19,51 +62,17 @@ flowchart TD
   staged -->|No| work
   workflow --> work
 
-  inspect --> safety{Sensitive data, overwrite, Git history, or external effect?}
-  safety -->|Yes| safe[Follow SAFE-OPERATIONS.md]
-  safe --> work
-  inspect --> git{Branch, commit, merge, or PR?}
-  git -->|Yes| gitRules[Follow GIT.md]
-  gitRules --> work
-  inspect --> security{Implementation has security requirements?}
-  security -->|Yes| securityRules[Consult applicable SECURITY-BASELINE.md controls]
-  securityRules --> work
-  inspect --> ui{Visual direction, interaction, or design-system work?}
-  ui -->|Yes| design[Consult DESIGN.md and update affected guidance]
-  design --> work
-  inspect --> docsIndex[Consult living documentation index]
-  docsIndex --> product[PRD, user flows, and development SDDs]
-  docsIndex --> production[Network topology and deployment]
-  docsIndex --> decisions[Architectural decisions]
-  product --> work
-  production --> work
-  decisions --> work
-
-  inspect --> role{Role profile explicitly requested?}
-  role -->|Yes| roleRead[Read matching role profile]
-  roleRead --> roleReady{Profile available?}
-  roleReady -->|Yes| roleApply[Apply profile in current session]
-  roleApply --> work
-  roleReady -->|Placeholder| roleUnavailable[Tell user profile is not yet available]
-
-  inspect --> prompt{Manual task prompt selected?}
-  prompt -->|Development docs| devSetup[DEVDOCS-SETUP: existing or new project]
-  prompt -->|Design| designSetup["DESIGN-SETUP: 9-pillar baseline & design-tool sync"]
-  prompt -->|Production docs| prodSetup[PRODDOCS-SETUP: existing or planned infrastructure]
-  prompt -->|Other| taskPrompt[Debug, cleanup, security audit, UI audit, or Compose guidance]
-  devSetup --> work
-  designSetup --> work
-  prodSetup --> work
-  taskPrompt --> work
-
   work --> fastTest[Run existing tests & static checks in primary session]
-  fastTest --> testIntegrity{Test integrity intact? git diff -- tests/}
+  fastTest --> testIntegrity{"Test integrity intact? git diff --stat -- <test-dir>"}
   testIntegrity -->|No: tests modified| fixCode[Revert test edits & fix implementation]
   fixCode --> fastTest
   testIntegrity -->|Yes| needsOrca{Requires independent QA, adversarial, or E2E?}
   needsOrca -->|Yes| orcaTest[Dispatch to isolated Orca session with tester profile]
   orcaTest --> testReport[Report test findings back to primary session]
-  testReport --> living[Update affected living documentation]
+  testReport --> orcaDefects{Defects found?}
+  orcaDefects -->|Yes| fixOrca[Fix issues in primary session]
+  fixOrca --> fastTest
+  orcaDefects -->|No| living[Update affected living documentation]
   needsOrca -->|No| living
   living --> adr{Material architectural decision?}
   adr -->|Yes| adrRecord[Create numbered ADR from template]
@@ -75,6 +84,10 @@ flowchart TD
   lesson -->|Yes| lessonRecord[Update LESSON.md using lesson template]
   lesson -->|No| report[Report changes, checks, and open issues]
   lessonRecord --> report
+  report --> gitAuth{Commit or push needed?}
+  gitAuth -->|Yes| askApproval[Present diff/status and ask user approval per GIT.md]
+  gitAuth -->|No| done([Done])
+  askApproval --> done
 ```
 
 This is a decision guide, not a requirement to create every artifact for every task. During work, revisit assumptions when evidence changes and request input when a consequential decision remains unresolved. Record a task report for substantial or long-running work; create an ADR for a material architectural decision. Record user corrections in `LESSON.md` only when they yield a reusable prevention rule.
@@ -105,14 +118,16 @@ Inspect manifests, lockfiles, runtime versions, and tool configuration before ru
 | `.agent-knowledge/static/commands/`          | Task-specific prompts, invoked manually when relevant.                                                                                  |
 | `.agent-knowledge/static/agents/`            | Role profiles, read in the current session when explicitly requested.                                                                   |
 | `.agent-knowledge/static/templates/`         | Canonical structures for documents and records; copy the structure into the output rather than editing the template.                    |
-| `.agent-knowledge/dynamic/docs/`             | Living product, user flow (`dev/USER-FLOW.md` & `dev/flows/`), design, security, and production documentation; see the [documentation index](.agent-knowledge/dynamic/docs/README.md). |
+| `.agent-knowledge/dynamic/docs/`             | Living product, user flow (`dev/USER-FLOW.md` & `dev/flows/`), SDD (`dev/sdd/`), test (`dev/tests/`), design, security, and production documentation; see the [documentation index](.agent-knowledge/dynamic/docs/README.md). |
 | `.agent-knowledge/dynamic/docs/notes/`       | ADRs and specifications created for the project.                                                                                        |
 | `.agent-knowledge/dynamic/workflows/`        | Numbered execution plans for substantial multi-stage implementation.                                                                    |
 | `.agent-knowledge/dynamic/reports/tasks/`    | Numbered reports for substantial or long-running work.                                                                                  |
+| `.agent-knowledge/dynamic/reports/tests/`    | Numbered test completion reports (ISO/IEC/IEEE 29119-3).                                                                                |
+| `.agent-knowledge/dynamic/reports/vulnerability/` | Vulnerability audit dashboard (`dashboard.html`, `data.js`) and local Nuclei JSON outputs (`nuclei/`, excluded from bundling).     |
 | `.agent-knowledge/dynamic/reports/LESSON.md` | Reusable prevention rules, not a chronological log.                                                                                     |
 
 
-Use the highest existing number plus one for each numbered document type, starting at 1. Recheck the destination and numbering before creating a file, especially when work runs in parallel. Living document files in this checkout are initial placeholders; populate them with project evidence or approved plans, and keep current behavior distinct from proposals and open questions.
+Use the highest existing number plus one for each numbered document type, starting at 1. Recheck the destination and numbering before creating a file, especially when work runs in parallel. Aside from the documentation index (`dynamic/docs/README.md`), living document directories in this checkout start empty (`.gitkeep`); populate them with project evidence or approved plans, and keep current behavior distinct from proposals and open questions.
 
 ### Manual prompts
 
@@ -221,7 +236,6 @@ Optional tool integrations. Use them when they match the task and are available 
 | MCP server                                                                                                  | Recommended use                                                                        |
 | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | [FigCraft MCP](https://github.com/storytold/figcraft)                                                       | Create and edit designs, inspect documents as JSON, and render previews (see [FIGCRAFT.md](.agent-knowledge/static/rules/FIGCRAFT.md)). |
-| [Pencil MCP](https://github.com/highagency/pencil-desktop-releases)                                         | Reading or editing Pencil designs and `.pen` files.                                    |
 | [Playwright MCP](https://github.com/microsoft/playwright-mcp)                                               | Browser-based user flows and end-to-end checks.                                        |
 | [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)                                | Runtime diagnostics for console, network, styles, performance, or memory.              |
 | [Context7 MCP](https://github.com/upstash/context7)                                                         | Current documentation for libraries, frameworks, SDKs, APIs, CLIs, or cloud services.  |
@@ -252,7 +266,7 @@ From the project directory, install the configuration into the current project:
 agent-knowledge init
 ```
 
-The CLI installs `AGENTS.md` and `.agent-knowledge/`. It does not install the root `DESIGN.md` or the optional skills and MCP servers listed above; create or configure those separately when needed. Bundled task reports are excluded, and the installed `LESSON.md` starts empty.
+The CLI installs `AGENTS.md` and `.agent-knowledge/`. It does not install the root `DESIGN.md` or the optional skills and MCP servers listed above; create or configure those separately when needed. Bundled task reports (`dynamic/reports/tasks/*.md`) and generated Nuclei scan outputs (`dynamic/reports/vulnerability/nuclei/*.json`) are excluded. The bundled `LESSON.md` and vulnerability dashboard files (`dashboard.html`, `data.js`) are copied as-is.
 
 Pass a target directory to install somewhere else:
 
@@ -290,12 +304,13 @@ To update an existing software project where AgentKnowledge is already installed
 agent-knowledge update
 ```
 
-This automatically updates `AGENTS.md` and all static guidance, rules, role profiles, and templates in `.agent-knowledge/static/` to the latest version, while preserving your existing project-specific documentation and lessons in `.agent-knowledge/dynamic/` without prompting.
+This automatically updates `AGENTS.md`, all static guidance, rules, role profiles, and templates in `.agent-knowledge/static/`, and the living documentation index `.agent-knowledge/dynamic/docs/README.md`. It merges `.agent-knowledge/dynamic/reports/LESSON.md` (preserving existing lessons and appending any new unique entries from the template), and preserves all other existing files in `.agent-knowledge/dynamic/` without prompting (creating any missing files).
 
-You can also specify a target directory if running from outside the project:
+You can also specify a target directory and optional `--stack` / `--profile minimal` flags:
 
 ```bash
 agent-knowledge update ./my-project
+agent-knowledge update ./my-project --stack react,go --profile minimal
 ```
 
 ## Development checks
@@ -315,4 +330,4 @@ I want a deeper version of this task, not a bigger one. Before rewriting it:
 (2) name the rawest material they would start from instead of what has already been digested for me;  
 (3) name the specific methods and tools they would use;  
 (4) say what, other than you or me, would show the result is right. Then rewrite my prompt to ask for exactly that;  
-(5) Observe and follow all instructions, rules, and personas outlined in the agents.md file;
+(5) Observe and follow all instructions, rules, and personas outlined in the AGENTS.md file;

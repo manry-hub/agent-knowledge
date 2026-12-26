@@ -73,7 +73,7 @@ Dispatch to an isolated Orca worker session under the following conditions:
 2. **Dispatch to Isolated Orca Testing Session (When Applicable)**
    - When new features, critical APIs, security paths, or browser E2E flows are involved, dispatch to Orca.
    - Run Orca commands with host permissions (unsandboxed / `BypassSandbox: true`) because Orca Desktop's runtime socket and state reside in `~/.config/orca`.
-   - Always run dispatched Orca QA workers in \*\*CLI/terminal mode\*\* (never structured chat mode); verify \`"mode":"terminal"\` in the \`worker-start\` receipt, or create a CLI terminal first (\`orca terminal create\`) and pass \`--terminal &lt;handle&gt;\`.
+   - Always run dispatched Orca QA workers in **CLI/terminal mode** (never structured chat mode); verify `"mode":"terminal"` in the `worker-start` receipt, or create a CLI terminal first (`orca terminal create`) and pass `--terminal <handle>`.
    
    - Prompt the testing session with the target specification and instruct it to apply `.agent-knowledge/static/agents/tester.md`.
    - If tests mutate databases or launch browser processes, run in a dedicated worktree (`workspace: "share"` or `"branch"`).
