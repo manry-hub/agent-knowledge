@@ -126,7 +126,8 @@ These are Markdown instructions to give to an agent, not CLI subcommands. Read t
 | [PRODDOCS-SETUP](.agent-knowledge/static/commands/setups/PRODDOCS-SETUP.md) | Document existing or planned network topology and deployment.                                        |
 | [DEBUG](.agent-knowledge/static/commands/DEBUG.md)                          | Diagnose a reported bug before proposing a minimal fix.                                              |
 | [CLEANUP](.agent-knowledge/static/commands/CLEANUP.md)                      | Audit cleanup candidates, then execute only the approved scope.                                      |
-| [SECURITY-AUDIT](.agent-knowledge/static/commands/SECURITY-AUDIT.md)        | Perform a read-only pre-launch security review and report findings.                                  |
+| [SECURITY-AUDIT-WITH-AI](.agent-knowledge/static/commands/SECURITY-AUDIT-WITH-AI.md) | Perform a read-only pre-launch AI security review and record findings in the dashboard.              |
+| [SECURITY-AUDIT-WITH-NUCLEI](.agent-knowledge/static/commands/SECURITY-AUDIT-WITH-NUCLEI.md) | Run an authorized defensive Nuclei DAST scan, export JSON, and merge findings into the dashboard.  |
 | [UI-AUDIT](.agent-knowledge/static/commands/UI-AUDIT.md)                    | Perform a concise Web Interface Guidelines audit and report findings in file:line format.            |
 | [DOCKER-COMPOSE](.agent-knowledge/static/commands/DOCKER-COMPOSE.md)        | Apply Compose, container, and verification guidance when creating or changing Compose configuration. |
 
