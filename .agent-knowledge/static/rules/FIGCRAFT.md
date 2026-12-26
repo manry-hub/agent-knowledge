@@ -40,7 +40,7 @@ Do **not** jump straight into designing feature screens before establishing a de
 1. **Branding** — product name, visual character, and one deliberate identity motif.
 2. **Design principles & philosophy** — core UX principles and `ENERGY` / `RHYTHM` / `MOTION` dials (R-19, R-37).
 3. **Typography guidelines** — limited type scale (avoid ad-hoc sizes), installed font families/weights only, and line-height rules.
-4. **Color schemes** — semantic tokens (background, surface, border, text primary/secondary/muted, 1 deliberate accent, status colors) and theme mode(s).
+4. **Color schemes** — tiered variable tokens (Primitives → Semantic aliases with theme mode(s)) covering background, surface, border, text primary/secondary/muted, 1 deliberate accent, and status colors (prefer variables over flat color styles).
 5. **Iconography** — consistent stroke/fill style, bounding boxes, and sizing scale (no ad-hoc primitive placeholders in final screens).
 6. **Design patterns** — 4px/8px spacing grid, radius scale, elevation/border rules, and state patterns (`Default`, `Loading`, `Empty`, `Error`, `Permission Denied`, `Offline / Timeout`).
 7. **UI components** — build reusable FigCraft components (with variants/properties for states) for repeated UI before assembling pages.
@@ -52,7 +52,21 @@ Do **not** jump straight into designing feature screens before establishing a de
 - **Anchor screens to user flows:** when `.agent-knowledge/dynamic/docs/dev/USER-FLOW.md` or `dev/flows/FLOW-*.md` exists, align each frame with its `SCR-xxx` ID and flow (`FLOW-xxx`), and record the FigCraft page/frame reference back in the **Screen Inventory** (`Design Tool Reference (Frame / Artboard)`).
 - **No dead navigation or fake controls:** every nav item, tab, and button must map to a real screen/flow or carry a visible `"Coming soon"` label (R-24, R-26).
 
-## 4. Layer Construction & Layout Safety
+## 4. Variables, Alias Inheritance & Stateful Prototyping
+
+- **Prefer variables over static color styles:** flat color styles do not scale for complex design systems. Store tokens in FigCraft variable collections (`variable.createCollection`, `variable.create`, `variable.set`) across `color`, `number`, `string`, `boolean`, and `easing` types. When a reusable paint, effect, grid, or text style is needed, bind its fields to variables via `style.bind` so style consumers still react to mode changes.
+- **Layered token architecture (Primitive → Semantic Alias → Modes):**
+  - Keep raw values (e.g., `neutral/900`, `brand/500`, spacing/radius primitives) in a **Primitives** collection.
+  - Build purpose-based tokens (e.g., `bg/canvas`, `bg/surface`, `border/subtle`, `text/primary`, `accent/primary`, `status/error`) in a **Semantic** collection using `{alias: <variable>}` (same type, cycle-free) and, where appropriate, derived color calculations: `{alpha: {variable, opacity}}` and `{mix: {from, to, t}}`.
+  - Model themes (`Light` / `Dark`) and density/brand variations with **modes** (`variable.addMode`, `variable.setMode`) and **extended collections** (`variable.extendCollection`, `variable.resetOverride`), or across libraries (`library.aliasVariable`, `library.extendCollection`).
+  - Bind variables directly to layer properties, component/variant properties (`componentProperties/<name>`), and styles (`variable.bind`). Export synchronized tokens for code handoff via `variable.export` (`json`, `css`, `tailwind`, `dart`, `uno`, or `dtcg`).
+- **Stateful prototyping with fewer screens:**
+  - Do **not** duplicate full screens solely for local state transitions (tabs, toggles, counters, filters, theme switches, or inline validation). Drive those states with variables instead.
+  - Use `proto.interaction.add` / `proto.action.add` with `setVariable` (expressions such as `"count + 1"`), `setVariableMode` (runtime theme/mode switching), and `conditional` (`if / else if / else` via `proto.conditional.addBlock`).
+  - Bind interaction timing (`duration`, `delay`, `easing`) to `number` / `easing` variables via `proto.interaction.bind` so mode changes re-time motion consistently, and check expressions with `proto.evaluate`.
+  - **HTML export caveat:** `file.exportPrototypeHtml` runs `number`, `string`, and `boolean` variables, `setVariableMode`, and `conditional` actions offline, but layers bound to color variables keep their statically exported look in HTML. Verify dynamic color-mode prototypes directly inside FigCraft when accurate runtime color switching matters.
+
+## 5. Layer Construction & Layout Safety
 
 - **Always pass `fills: []` explicitly on structural/wrapper frames.** Newly created `frame` nodes default to a solid white (`#FFFFFF`) fill in FigCraft.
 - **Never guess node IDs.** Always read exact IDs from `create_node` / `batch` outputs or `get_node(..., outline: true)` before running bulk `set_properties` calls.
@@ -61,7 +75,7 @@ Do **not** jump straight into designing feature screens before establishing a de
 - **Budget total dimensions before building auto-layout frames** (padding, gaps, row heights) and use `sizingH: "fill"` / `sizingV: "hug"` intentionally to prevent clipping and overflow.
 - **Align components & tokens with `ui-designer.md`:** follow the built-in MCP component/variant workflow while mapping repeated UI and styles to the project's semantic tokens.
 
-## 5. Visual Quality, Accessibility & Mobile Rules
+## 6. Visual Quality, Accessibility & Mobile Rules
 
 - **Anti-slop discipline (`UI.md` / `UI-CATALOG.md`):**
   - Keep active palettes tight (2–3 core colors + 1 deliberate accent; R-29) and keep glass, glow, shadow, and pill radius within dose caps (R-10–R-13).
@@ -74,9 +88,9 @@ Do **not** jump straight into designing feature screens before establishing a de
   - Minimum **44 × 44 px** interactive touch targets with spacing between adjacent targets.
   - Reserve space for fixed headers/bottom nav bars and device safe areas so content is never covered or clipped.
 
-## 6. Verification & Handoff
+## 7. Verification & Handoff
 
 - **Mandatory visual verification:** after creating or materially modifying a design, always call `screenshot` (e.g., `ids: [<rootFrameId>], scale: 2`) and inspect the rendered image to catch white wrapper fills, contrast issues, misalignment, clipping, or wrong target IDs. Fix any defects and re-verify with a fresh `screenshot`.
-- **Automated FigCraft checks:** run `design.audit` (and `design.fix` when appropriate) to catch spacing, radius, type, color contrast, copy, and naming inconsistencies.
+- **Automated FigCraft checks:** run `design.audit` (and `design.fix` when appropriate) to catch spacing, radius, type, color contrast, copy, and naming inconsistencies. When the file defines multiple variable modes (e.g., `Light` / `Dark`), pass `modes: { <collection>: <mode> }` to `design.audit` / `design.assert` to verify WCAG contrast in every active mode.
 - **Sync living docs after material changes:** update affected sections of `DESIGN.md` (keeping current patterns, user direction, and proposals distinct) and populate `Design Tool Reference (Frame / Artboard)` in `dev/USER-FLOW.md` / `dev/flows/FLOW-*.md`.
 - **Post-implementation audit:** once designs are translated into code, run `.agent-knowledge/static/commands/UI-AUDIT.md` (plus `LAYOUT-MOBILE.md` for responsive changes) to verify accessibility, focus, motion, mobile touch behavior, and copy compliance.

@@ -43,10 +43,10 @@ Establish and keep concise all **9 Design System pillars** (marking gaps as `TBD
 1. **Branding:** product name, purpose, visual character, and one deliberate identity motif.
 2. **Design principles & philosophy:** core UX principles plus `ENERGY` / `RHYTHM` / `MOTION` dials (R-19, R-37).
 3. **Typography guidelines:** primary/secondary families (installed/declared faces and weights only), limited type scale, line heights, `tabular-nums`, and typographic ellipsis (`…`).
-4. **Color schemes:** semantic tokens (canvas, surface, border, divider, text primary/secondary/muted, deliberate accent cap, status colors) and supported theme mode(s) (R-29, R-34).
+4. **Color schemes:** tiered token/variable architecture (**Primitives → Semantic aliases**, with optional derived alpha/mix rules and collection inheritance) instead of flat color styles alone — covering canvas, surface, border, divider, text primary/secondary/muted, deliberate accent cap, status colors, and supported theme mode(s) (R-29, R-34). Note the mapping between design-tool variables/modes and code tokens (e.g., CSS custom properties, Tailwind v4 `@theme`, DTCG).
 5. **Iconography:** consistent stroke/fill style, bounding sizes, semantic colors, and no decorative emojis (R-04).
 6. **Design patterns:** spacing grid (4px/8px), radius scale, elevation/border rules, responsive breakpoints (per `LAYOUT-MOBILE.md`), and component/screen states (`Default`, `Loading`, `Empty`, `Error`, `Permission Denied`, `Offline / Timeout`, aligned with `dev/USER-FLOW.md` and `dev/flows/` when available).
-7. **UI components:** core reusable library (buttons, inputs, cards, rows, navigation, feedback) with variants and interactive states.
+7. **UI components:** core reusable library (buttons, inputs, cards, rows, navigation, feedback) with variants, interactive states, and (when prototyping in a design tool) variable-driven states/modes (`setVariable`, `setVariableMode`, `conditional`) to reduce redundant screens.
 8. **Accessibility standards:** WCAG AA contrast (`4.5:1` normal / `3:1` large text), `:focus-visible`, keyboard navigation, `44×44px` minimum touch targets, and `prefers-reduced-motion`.
 9. **Voice & tone guidelines:** language, formality, date/time/number/unit formatting, actionable empty/error microcopy, and visible markers for unbuilt features (e.g., `(Segera)` / `Coming soon`).
 
@@ -56,7 +56,7 @@ Do not inventory every component or copy all CSS values. In an existing project,
 
 ## Direction for Visual Changes
 
-- **Foundation-first gate:** establish the 9-pillar baseline in `DESIGN.md` (and on a dedicated Design System foundation page when using an external design tool) before designing feature screens. Keep tokens and reusable components synchronized between `DESIGN.md` and the design tool.
+- **Foundation-first gate:** establish the 9-pillar baseline in `DESIGN.md` (and on a dedicated Design System foundation page when using an external design tool) before designing feature screens. Keep variable collections (primitives, semantic aliases, modes, extended collections), token exports, and reusable components synchronized between `DESIGN.md` and the design tool; verify contrast in every defined mode.
 - For an added feature in an existing project, preserve the current product's visual patterns and behavior unless the user requests new direction.
 - For a new project, treat approved design decisions as the primary direction; do not substitute a default style for user direction.
 - Separate requested feature visual requirements from the already implemented appearance. Describe new requirements as targets or proposals until the UI change is actually made.
@@ -70,6 +70,6 @@ Do not inventory every component or copy all CSS values. In an existing project,
 - The root `DESIGN.md` covers all 9 Design System pillars (with unknowns explicitly marked `TBD` or `draft`) and explains relevant visual patterns and user direction for subsequent development.
 - For an existing project, observed facts, requested targets, and unapproved proposals are distinguishable.
 - For a new project, approved decisions are distinguishable from unapproved drafts or proposals (or labeled **draft without direction** with `ENERGY 1 / RHYTHM 1 / MOTION 1` when direction could not be collected).
-- When an external design tool is in scope, the Design System foundation page/tokens/components are aligned with `DESIGN.md` (and any tool-specific rule in `AGENTS.md` was followed).
+- When an external design tool is in scope, the Design System foundation page, variable/alias token architecture (primitives → semantic aliases + modes), stateful prototype variables (when applicable), and reusable components are aligned with `DESIGN.md` (and any tool-specific rule in `AGENTS.md` was followed).
 - The guidance is concise enough for UI work and does not require a wholesale redesign.
 - Report changed files, observation sources (source, route, design-tool page, or UI state), and any remaining limitations or open visual decisions.
