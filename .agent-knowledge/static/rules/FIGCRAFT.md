@@ -90,7 +90,35 @@ Do **not** jump straight into designing feature screens before establishing a de
 
 ## 7. Verification & Handoff
 
-- **Mandatory visual verification:** after creating or materially modifying a design, always call `screenshot` (e.g., `ids: [<rootFrameId>], scale: 2`) and inspect the rendered image to catch white wrapper fills, contrast issues, misalignment, clipping, or wrong target IDs. Fix any defects and re-verify with a fresh `screenshot`.
+- **Visual verification (final evaluation only):** reserve `screenshot` (e.g., `ids: [<rootFrameId>], scale: 2`) strictly for **final evaluation** once all design changes are complete — inspect the rendered image to catch white wrapper fills, contrast issues, misalignment, clipping, or wrong target IDs. Do not take intermediate screenshots during iterative edits.
 - **Automated FigCraft checks:** run `design.audit` (and `design.fix` when appropriate) to catch spacing, radius, type, color contrast, copy, and naming inconsistencies. When the file defines multiple variable modes (e.g., `Light` / `Dark`), pass `modes: { <collection>: <mode> }` to `design.audit` / `design.assert` to verify WCAG contrast in every active mode.
 - **Sync living docs after material changes:** update affected sections of `DESIGN.md` (keeping current patterns, user direction, and proposals distinct) and populate `Design Tool Reference (Frame / Artboard)` in `dev/USER-FLOW.md` / `dev/flows/FLOW-*.md`.
 - **Post-implementation audit:** once designs are translated into code, run `.agent-knowledge/static/commands/UI-AUDIT.md` (plus `LAYOUT-MOBILE.md` for responsive changes) to verify accessibility, focus, motion, mobile touch behavior, and copy compliance.
+
+## 8. Token Efficiency
+
+Keep FigCraft MCP usage minimal, targeted, and grouped:
+
+- **Inspection:**
+  - Never inspect the entire document unless explicitly required.
+  - Use `inspect_document` with the smallest practical depth.
+  - Use `get_node` (with `outline: true` when only IDs/structure are needed) to inspect specific layers.
+  - Avoid repeatedly reading unchanged nodes.
+- **Editing:**
+  - Group related changes using `batch` (Section 5).
+  - Reuse existing components and instances instead of recreating existing elements.
+  - Do not repeat commands that have already succeeded.
+- **Visual verification:**
+  - Use `screenshot` **strictly for final evaluation only** once all changes are done — never after every operation or during intermediate steps.
+  - Target specific frames (`ids: [<rootFrameId>]`) instead of the entire page.
+- **Workflow:**
+  1. Inspect the minimum required context.
+  2. Plan the changes.
+  3. Execute grouped operations.
+  4. Inspect changed elements only.
+  5. Take a single `screenshot` at final evaluation.
+  6. Fix only confirmed issues.
+- **Token management:**
+  - Keep MCP responses concise and avoid unnecessary restatements of tool results.
+  - Do not request information already available in context.
+  - Never dump the full document JSON into the conversation.
