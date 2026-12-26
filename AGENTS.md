@@ -17,6 +17,7 @@ Shared rules across agents. More specific project or task instructions take prec
 ## Plan and Implement Proportionately
 
 - For substantial, multi-step, or architectural work, define outcome, scope, assumptions, and completion criteria, then outline a concise plan. Small, clear tasks can proceed directly.
+- Use `sequential-thinking` MCP as a reasoning layer—never as a substitute for evidence from `codebase-memory-mcp`, `context7`, or source/runtime checks—only for ambiguous multi-step planning, root-cause debugging, ADR/tradeoff branching, or edge-case/adversarial analysis; skip it for trivial or linear tasks.
 - Use Orca orchestration exclusively for testing and quality verification per `.agent-knowledge/static/rules/ORCA-ORCHESTRATION.md`—never for parallel feature authoring.
 - Pause and revise the plan (asking input if unauthorized) when a key assumption fails or scope materially changes.
 - Prefer the simplest maintainable solution. Keep changes surgical, follow repository conventions, remove only artifacts made obsolete by the change, and fix root causes instead of masking them.
